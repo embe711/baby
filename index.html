@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b9536f">
 <title>Sổ theo dõi Bé &amp; Mẹ</title>
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <style>
 :root{
   --bg:#fbf5f7;--card:#ffffff;--ink:#3a2c33;--muted:#7f6b74;--line:#eedde4;
@@ -408,16 +413,41 @@ const BABY_KEYS = ['babyName', 'birthDate', 'feedInterval'];
 const isFamilyDoc = (id) => /^b_/.test(String(id)) || id === 'babySettings';
 const BABY_DOC = new WeakSet(); // trạng thái đã nhận tài liệu babySettings thì không lấy thông tin bé từ settings riêng
 // Mã hóa một ngày của bé thành dạng map để nhiều người ghi cùng lúc không đè mất mục của nhau
-function encodeBabyDay(body, prevRaw, del) {
+// Chỉ xóa đúng những mục chính người này đã xóa (deleted: tập "feeds|id"), không đụng mục người khác vừa thêm
+const BABY_LISTS = ['feeds', 'solids', 'meds'];
+function encodeBabyDay(body, deleted, del) {
   const out = {};
-  for (const key of ['feeds', 'solids', 'meds']) {
+  for (const key of BABY_LISTS) {
     const m = {};
     for (const e of (body ? body[key] : [])) { const { id, ...rest } = e; m[id] = rest; }
-    const prev = prevRaw && prevRaw[key] && typeof prevRaw[key] === 'object' && !Array.isArray(prevRaw[key]) ? prevRaw[key] : {};
-    for (const k of Object.keys(prev)) if (!(k in m)) m[k] = del();
+    for (const tag of deleted || []) {
+      const [k, eid] = String(tag).split('|');
+      if (k === key && eid && !(eid in m)) m[eid] = del();
+    }
     out[key] = m;
   }
   out.vitamin = body && body.vitamin ? body.vitamin : null;
+  return out;
+}
+// Gộp bản trên máy và bản máy chủ của một ngày của bé.
+// base: các mục máy chủ đã xác nhận lần trước ("feeds|id"). Khi máy này còn thay đổi chưa gửi (pending):
+// lấy bản máy chủ, cộng thêm các mục máy này mới thêm (chưa có trong base); mục có trong base mà
+// máy chủ không còn nữa là do người khác đã xóa, nên bỏ đi.
+function mergeBabyDay(local, server, deleted, pending, base) {
+  const out = { ...server };
+  for (const key of BABY_LISTS) {
+    const keep = (e) => !(deleted && deleted.has(`${key}|${e.id}`));
+    const fromServer = server[key].filter(keep);
+    if (pending) {
+      const onServer = new Set(server[key].map((e) => e.id));
+      const mineNew = local[key].filter((e) => keep(e) && !onServer.has(e.id) && !(base && base.has(`${key}|${e.id}`)));
+      const localById = new Map(local[key].map((e) => [e.id, e]));
+      out[key] = [...fromServer.map((e) => localById.get(e.id) || e), ...mineNew];
+    } else {
+      out[key] = fromServer;
+    }
+  }
+  out.vitamin = pending ? local.vitamin : server.vitamin;
   return out;
 }
 const newState = () => ({ settings: { ...DEFAULT_SETTINGS }, baby: {}, mom: {}, journal: {}, manifests: [], momMeds: [] });
@@ -537,6 +567,8 @@ let flushing = false;
 let localTimer = 0;
 let slowTimer = 0;
 let toastTimer = 0;
+const babyBase = new Map();       // ngày của bé -> các mục máy chủ đã xác nhận ("feeds|id")
+const babyDeleted = new Map();    // ngày của bé -> các mục chính máy này đã xóa, chờ máy chủ xác nhận
 const dirty = new Set();          // tài liệu đã đổi trên máy này, chưa ghi
 const inflight = new Set();       // tài liệu đang được ghi
 const serverIds = new Set();      // tài liệu đang có trên máy chủ (theo các lần nhận)
@@ -600,6 +632,7 @@ function touch(id) {
   if (backend === 'db') {
     dirty.add(id);
     scheduleFlush(400);
+    saveFbCache();
   } else {
     scheduleLocalSave();
   }
@@ -666,11 +699,47 @@ function setReadOnly(msg) {
 /* ===== Đồng bộ thời gian thực: đăng ký một lần cho toàn bộ dữ liệu của người dùng ===== */
 function onSnap(snap, part) {
   let changed = false;
-  for (const c of snap.docChanges()) {
+  const changes = snap.docChanges();
+  // Mở nhanh từ bản lưu trên máy: lần đầu nhận dữ liệu thật thì bỏ các mục đã bị xóa ở nơi khác
+  if (bootedFromCache && !reconciled.has(part)) {
+    const seen = new Set(changes.filter((c) => c.type !== 'removed').map((c) => c.doc.id));
+    if (!snap.metadata.fromCache || seen.size) {
+      reconciled.add(part);
+      const famPart = expectedParts > 1 && part === 1;
+      for (const id of allDocIds(state)) {
+        if (id === 'settings' || id === 'babySettings' || isFamilyDoc(id) !== famPart) continue;
+        if (!seen.has(id) && !dirty.has(id) && !inflight.has(id) && docBody(state, id) !== null) {
+          applyDoc(state, id, null);
+          changed = true;
+        }
+      }
+    }
+  }
+  for (const c of changes) {
     const id = c.doc.id;
     const exists = c.type !== 'removed' && c.doc.exists === true;
     if (exists) serverIds.add(id);
     else serverIds.delete(id);
+    const p = cols.family && /^b_/.test(id) ? parseDocId(id) : null;
+    if (p) {
+      // Ngày của bé dùng chung: gộp theo từng mục để không ai bị mất lần ghi của mình
+      const pending = dirty.has(id) || inflight.has(id);
+      const del = babyDeleted.get(id);
+      const server = normDay('baby', exists ? c.doc.data() : null);
+      const before = JSON.stringify(docBody(state, id));
+      const merged = mergeBabyDay(normDay('baby', state.baby[p.day]), server, del, pending, babyBase.get(id));
+      babyBase.set(id, new Set(BABY_LISTS.flatMap((k) => server[k].map((e) => `${k}|${e.id}`))));
+      if (isEmptyDay('baby', merged)) delete state.baby[p.day];
+      else state.baby[p.day] = merged;
+      if (del && !pending) {
+        for (const tag of [...del]) {
+          const [k, eid] = tag.split('|');
+          if (!server[k].some((e) => e.id === eid)) del.delete(tag); // máy chủ đã xóa xong
+        }
+      }
+      if (JSON.stringify(docBody(state, id)) !== before) changed = true;
+      continue;
+    }
     if (dirty.has(id) || inflight.has(id)) continue; // bản trên máy này mới hơn
     const before = JSON.stringify(docBody(state, id));
     applyDoc(state, id, exists ? c.doc.data() : null);
@@ -688,6 +757,7 @@ function onSnap(snap, part) {
     }
   }
   if (changed) refreshView();
+  if (ready) saveFbCache();
 }
 function onListenError(e) {
   const code = e && e.code;
@@ -796,7 +866,10 @@ function removeItem(kind, id) {
   const key = kind === 'feed' ? 'feeds' : kind === 'solid' ? 'solids' : 'meds';
   const d = writeDay('baby', selectedDate);
   d[key] = d[key].filter((x) => x.id !== id);
-  touch(dayId('b', selectedDate));
+  const docId = dayId('b', selectedDate);
+  if (!babyDeleted.has(docId)) babyDeleted.set(docId, new Set());
+  babyDeleted.get(docId).add(`${key}|${id}`);
+  touch(docId);
 }
 // Xóa 2 bước: chạm lần đầu để xác nhận, chạm lần nữa trong 3 giây để xóa
 function armOrRun(key, refresh, run) {
@@ -1773,10 +1846,10 @@ function fbCol(path) {
       const babyDay = shared && /^b_/.test(id);
       return {
         set(body) {
-          return send(babyDay ? F.setDoc(ref, encodeBabyDay(body, raw.get(id), F.deleteField), { merge: true }) : F.setDoc(ref, body));
+          return send(babyDay ? F.setDoc(ref, encodeBabyDay(body, babyDeleted.get(id), F.deleteField), { merge: true }) : F.setDoc(ref, body));
         },
         delete() {
-          return send(babyDay ? F.setDoc(ref, encodeBabyDay(null, raw.get(id), F.deleteField), { merge: true }) : F.deleteDoc(ref));
+          return send(babyDay ? F.setDoc(ref, encodeBabyDay(null, babyDeleted.get(id), F.deleteField), { merge: true }) : F.deleteDoc(ref));
         },
       };
     },
@@ -1798,6 +1871,7 @@ async function initFirebase(cfg) {
   backend = 'db';
   writePermission = true;
   authState = 'loading';
+  bootFromCache();
   renderAll();
   const base = `https://www.gstatic.com/firebasejs/${FB_VERSION}/`;
   try {
@@ -1820,6 +1894,77 @@ async function initFirebase(cfg) {
     renderTab();
   }
 }
+/* ----- Mở nhanh: lưu bản sao dữ liệu trên máy, lần sau hiện ngay rồi đồng bộ ngầm ----- */
+const FB_CACHE_KEY = `${STORE_KEY}:fb-cache`;
+let boot = null;                  // bản lưu lần trước, dùng trong lúc chờ Firebase
+let bootedFromCache = false;
+const reconciled = new Set();
+let fbCacheTimer = 0;
+function saveFbCache() {
+  if (!fbMode || !fbUser || !family || !ready) return;
+  clearTimeout(fbCacheTimer);
+  fbCacheTimer = setTimeout(() => {
+    if (!fbUser || !family) return;
+    try {
+      localStorage.setItem(FB_CACHE_KEY, JSON.stringify({
+        v: 1, uid: fbUser.uid, email: myEmail(), name: me,
+        family: { id: family.id, owner: family.owner, ownerEmail: family.ownerEmail, memberEmails: family.memberEmails },
+        state,
+        pending: cols.user ? [] : [...dirty], // ghi khi chưa kết nối: lần sau gửi tiếp
+        base: Object.fromEntries([...babyBase].map(([k, v]) => [k, [...v]])),
+        deleted: Object.fromEntries([...babyDeleted].filter(([, v]) => v.size).map(([k, v]) => [k, [...v]])),
+      }));
+    } catch (e) { /* đầy bộ nhớ: lần sau mở chậm hơn một chút, không sao */ }
+  }, 800);
+}
+function clearFbCache() {
+  clearTimeout(fbCacheTimer);
+  try { localStorage.removeItem(FB_CACHE_KEY); } catch (e) { /* bỏ qua */ }
+}
+function bootFromCache() {
+  let c;
+  try { c = JSON.parse(localStorage.getItem(FB_CACHE_KEY) || 'null'); } catch (e) { c = null; }
+  const st = c && c.uid && c.family && c.family.id ? fromBackup({ app: 'be-me-tracker', data: c.state }) : null;
+  if (!st) return;
+  boot = c;
+  bootedFromCache = true;
+  fbUser = { uid: c.uid, email: c.email, displayName: '' };
+  me = String(c.name || '');
+  family = { ...c.family };
+  state = st;
+  BABY_DOC.add(state); // thông tin bé lấy từ dữ liệu chung, không bị cài đặt riêng ghi đè
+  if (Array.isArray(c.pending)) c.pending.forEach((id) => { if (parseDocId(id)) dirty.add(id); });
+  const tags = (v) => new Set((Array.isArray(v) ? v : []).filter((t) => typeof t === 'string'));
+  if (c.base && typeof c.base === 'object') Object.entries(c.base).forEach(([k, v]) => babyBase.set(k, tags(v)));
+  if (c.deleted && typeof c.deleted === 'object') Object.entries(c.deleted).forEach(([k, v]) => babyDeleted.set(k, tags(v)));
+  authState = 'ok';
+  ready = true;
+}
+function startFamilySync(fid) {
+  const F = fb.fs;
+  cols = { user: fbCol(`users/${fbUser.uid}/data`), family: fbCol(`families/${fid}/data`) };
+  famUnsub = F.onSnapshot(F.doc(fb.db, 'families', fid), (s) => {
+    if (s.exists()) { family = { id: s.id, ...s.data() }; if (settingsDlg.open) renderFamilyBox(); saveFbCache(); }
+  }, (e) => {
+    if (fbErr(e).code === 'revoked') setReadOnly('Bạn không còn trong gia đình này. Hãy đăng xuất rồi đăng nhập lại.');
+  });
+  if (!ready) startSlowTimer();
+  subscribe();
+  if (dirty.size) scheduleFlush(300); // những gì đã ghi trong lúc chờ kết nối
+}
+// Chạy ngầm sau khi mở nhanh: kiểm tra vẫn còn trong gia đình
+async function fbVerifyFamily() {
+  const F = fb.fs;
+  let snap;
+  try {
+    snap = await F.getDocs(F.query(F.collection(fb.db, 'families'), F.where('memberEmails', 'array-contains', myEmail()), F.limit(1)));
+  } catch (e) {
+    return; // mất mạng: cứ dùng dữ liệu đang có
+  }
+  if (!snap.empty && snap.docs[0].id === (family && family.id)) return;
+  clearFbCache();
+  await onFbUser(fbUser, true);
+}
 function stopSync() {
   unsubs.forEach((u) => { try { u(); } catch (e) { /* đã dừng */ } });
   unsubs = [];
@@ -1830,7 +1975,25 @@ function stopSync() {
   dirty.clear();
   clearTimeout(slowTimer);
 }
-async function onFbUser(u) {
+async function onFbUser(u, force) {
+  // Cùng người đã mở nhanh từ bản lưu: chỉ việc nối đồng bộ, không xóa màn hình
+  if (!force && u && fbUser && u.uid === fbUser.uid && (cols.user || boot)) {
+    fbUser = u;
+    me = displayName(u);
+    if (boot && !cols.user) {
+      const fid = boot.family.id;
+      boot = null;
+      startFamilySync(fid);
+      fbVerifyFamily();
+    }
+    return;
+  }
+  boot = null;
+  bootedFromCache = false;
+  reconciled.clear();
+  babyBase.clear();
+  babyDeleted.clear();
+  if (!u || (fbUser && u.uid !== fbUser.uid)) clearFbCache();
   stopSync();
   fbUser = u;
   family = null;
@@ -1860,14 +2023,7 @@ async function fbFindFamily() {
   const d = snap.docs[0];
   family = { id: d.id, ...d.data() };
   authState = 'ok';
-  cols = { user: fbCol(`users/${fbUser.uid}/data`), family: fbCol(`families/${family.id}/data`) };
-  famUnsub = F.onSnapshot(F.doc(fb.db, 'families', family.id), (s) => {
-    if (s.exists()) { family = { id: s.id, ...s.data() }; if (settingsDlg.open) renderFamilyBox(); }
-  }, (e) => {
-    if (fbErr(e).code === 'revoked') setReadOnly('Bạn không còn trong gia đình này. Hãy đăng xuất rồi đăng nhập lại.');
-  });
-  startSlowTimer();
-  subscribe();
+  startFamilySync(family.id);
   renderTab();
 }
 // Trình duyệt bên trong Zalo, Facebook, Messenger, Instagram... không giữ được phiên đăng nhập Google
@@ -1907,6 +2063,7 @@ async function copyLink() {
 async function fbSignOut() {
   if (!fb) return;
   await flush();
+  clearFbCache();
   if (settingsDlg.open) settingsDlg.close();
   fb.A.signOut(fb.auth).catch(() => toast('Chưa đăng xuất được. Hãy thử lại.'));
 }
