@@ -567,6 +567,7 @@ let flushing = false;
 let localTimer = 0;
 let slowTimer = 0;
 let toastTimer = 0;
+const unacked = new Set();        // đã gửi nhưng máy chủ chưa xác nhận
 const babyBase = new Map();       // ngày của bé -> các mục máy chủ đã xác nhận ("feeds|id")
 const babyDeleted = new Map();    // ngày của bé -> các mục chính máy này đã xóa, chờ máy chủ xác nhận
 const dirty = new Set();          // tài liệu đã đổi trên máy này, chưa ghi
@@ -796,7 +797,7 @@ function resubscribe() {
 function startSlowTimer() {
   clearTimeout(slowTimer);
   slowTimer = setTimeout(() => {
-    if (!ready) note('slow', 'Chưa tải được dữ liệu từ máy chủ. Vẫn đang chờ kết nối, hãy kiểm tra mạng.');
+    if (!ready) note('slow', 'Kết nối tới máy chủ đang chậm. Vẫn đang thử lại; nếu lâu quá, hãy đóng hẳn app rồi mở lại, hoặc đổi Wi‑Fi/4G.');
   }, 10000);
 }
 function maybeMigrateLocal() {
@@ -1842,7 +1843,12 @@ function fbCol(path) {
     doc(id) {
       const ref = F.doc(colRef, id);
       // Firestore tự xếp hàng và gửi lại khi có mạng, nên không chờ máy chủ trả lời
-      const send = (p) => { p.catch((e) => onFbWriteError(fbErr(e))); return Promise.resolve(); };
+      // Gửi xong mới bỏ khỏi danh sách chờ; đóng app khi chưa gửi xong thì lần mở sau gửi lại
+      const send = (p) => {
+        unacked.add(id);
+        p.then(() => { unacked.delete(id); saveFbCache(); }, (e) => onFbWriteError(fbErr(e)));
+        return Promise.resolve();
+      };
       const babyDay = shared && /^b_/.test(id);
       return {
         set(body) {
@@ -1879,7 +1885,9 @@ async function initFirebase(cfg) {
     const app = appM.initializeApp(cfg);
     let db;
     try {
-      db = fsM.initializeFirestore(app, { localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() }) });
+      // Kết nối kiểu hỏi-đáp (long polling): ổn định trên iPhone, app ngoài màn hình chính và mạng chặn luồng trực tiếp.
+      // Bộ nhớ đệm trong máy do app tự giữ (bản lưu mở nhanh), nên Firestore chỉ cần bộ nhớ tạm.
+      db = fsM.initializeFirestore(app, { experimentalForceLongPolling: true, localCache: fsM.memoryLocalCache() });
     } catch (e) {
       db = fsM.getFirestore(app);
     }
@@ -1910,7 +1918,7 @@ function saveFbCache() {
         v: 1, uid: fbUser.uid, email: myEmail(), name: me,
         family: { id: family.id, owner: family.owner, ownerEmail: family.ownerEmail, memberEmails: family.memberEmails },
         state,
-        pending: cols.user ? [] : [...dirty], // ghi khi chưa kết nối: lần sau gửi tiếp
+        pending: [...new Set([...dirty, ...inflight, ...unacked])], // chưa gửi xong: lần sau gửi tiếp
         base: Object.fromEntries([...babyBase].map(([k, v]) => [k, [...v]])),
         deleted: Object.fromEntries([...babyDeleted].filter(([, v]) => v.size).map(([k, v]) => [k, [...v]])),
       }));
