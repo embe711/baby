@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b9536f">
+<title>Sổ theo dõi Bé &amp; Mẹ</title>
+<style>
+:root{
+  --bg:#fbf5f7;--card:#ffffff;--ink:#3a2c33;--muted:#7f6b74;--line:#eedde4;
+  --brand:#b9536f;--brand-2:#f2b8c6;--brand-soft:#fbe7ee;--on-brand:#ffffff;
+  --warn-bg:#fff3dd;--warn:#7d520f;--danger:#b03a2b;
+  --shadow:0 6px 18px rgba(120,60,80,.07);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1518;--card:#261d21;--ink:#f4eaef;--muted:#b7a5ad;--line:#3a2e34;
+    --brand:#ef8ca6;--brand-2:#7d4558;--brand-soft:#37262d;--on-brand:#2a1219;
+    --warn-bg:#3a2f1c;--warn:#f2c98a;--danger:#ff8b7b;--shadow:none;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1518;--card:#261d21;--ink:#f4eaef;--muted:#b7a5ad;--line:#3a2e34;
+  --brand:#ef8ca6;--brand-2:#7d4558;--brand-soft:#37262d;--on-brand:#2a1219;
+  --warn-bg:#3a2f1c;--warn:#f2c98a;--danger:#ff8b7b;--shadow:none;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:calc(env(safe-area-inset-top) + 12px)}
+.brand{font-weight:800;font-size:18px}
+#musicBtn[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--brand)}
+.banner{background:var(--warn-bg);color:var(--warn);padding:9px 14px;font-size:13px;text-align:center}
+.banner[hidden],#exportBox[hidden]{display:none}
+.datebar{display:flex;align-items:center;gap:8px;margin-top:10px}
+.datebar .mid{flex:1;min-width:0;text-align:center}
+.datebar input[type=date]{width:auto;max-width:100%;border:0;background:none;padding:2px 4px;font-weight:700;font-size:16px;text-align:center}
+.lbl{font-size:12px;color:var(--muted)}
+.today{text-align:center;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.small{padding:6px 12px;font-size:13px;font-weight:600}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.danger{color:var(--danger)}
+.btn.sq{width:44px;height:44px;padding:0;font-size:22px;border-radius:14px}
+.btn.round{width:64px;height:64px;padding:0;border-radius:50%;font-size:28px;line-height:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:12px 0}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px}
+.card h2{font-size:16px;margin:0}
+.card h3{font-size:14px;margin:16px 0 6px}
+.muted{color:var(--muted);font-size:13px}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 10px}
+.center{text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .w{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+input,select,textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px}
+input[type=checkbox]{width:20px;height:20px;flex:none;padding:0;border:0;background:none;accent-color:var(--brand)}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-2);outline-offset:1px}
+.check{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13px}
+.chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:700}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column}
+.body b{word-break:break-word;font-weight:600}
+.pill{background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.del{border:0;background:none;color:var(--muted);padding:6px 8px;border-radius:10px;font-size:14px;white-space:nowrap}
+.del.armed{color:var(--danger);font-weight:700}
+.check-btn{border:0;background:none;font-size:22px;padding:0 2px}
+.done-txt{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat{background:var(--brand-soft);border-radius:14px;padding:8px 4px}
+.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted)}
+.bar-track{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar-track i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-2),var(--brand));transition:width .3s}
+.counter{display:flex;align-items:center;justify-content:center;gap:24px;margin:14px 0 4px}
+.counter output{font-size:42px;font-weight:800;min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+.sub{display:flex;justify-content:space-between;margin:12px 0 2px;font-size:14px}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.mood{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 2px;display:flex;flex-direction:column;align-items:center}
+.mood span{font-size:26px;line-height:1.2}
+.mood small{font-size:10px;color:var(--muted);line-height:1.2;text-align:center}
+.mood.on{border-color:var(--brand);background:var(--brand-soft)}
+.next{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);font-size:14px}
+.next b{color:var(--brand)}
+.ivrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.ivrow .chip{padding:4px 10px;background:var(--card)}
+.ivrow .chip.on{background:var(--brand-soft)}
+.next.late{background:var(--warn-bg);color:var(--warn)}
+.next.late b{color:var(--warn)}
+.med-done{color:var(--brand)}
+.med-due,.med-late{color:var(--danger);font-weight:600}
+.notice{margin-top:10px;background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:10px;color:var(--muted);font-size:13px}
+.seg button.on{background:var(--card);color:var(--brand);font-weight:700;box-shadow:var(--shadow)}
+.chart{display:flex;gap:6px;margin-top:12px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.col .v{font-size:11px;color:var(--muted);min-height:14px}
+.col .bw{height:72px;width:100%;display:flex;align-items:flex-end}
+.col .b{width:100%;min-height:0;background:var(--brand-2);border-radius:6px 6px 3px 3px}
+.col.sel .b{background:var(--brand)}
+.col .l{font-size:11px;color:var(--muted)}
+.col.sel .l{color:var(--brand);font-weight:700}
+.streak{display:flex;gap:6px;margin-top:8px;font-size:12px;color:var(--muted)}
+.streak div{flex:1;text-align:center;min-width:0}
+details.foods summary{cursor:pointer;color:var(--brand);font-weight:700;margin-top:12px;font-size:14px}
+details.foods .chips{margin-top:8px}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(640px,100%);display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabbar button{flex:1;border:0;background:none;color:var(--muted);padding:12px 0;font-size:15px;font-weight:600;border-radius:14px}
+.tabbar button[aria-current="page"]{color:var(--brand);background:var(--brand-soft)}
+.toast{position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:92%;text-align:center;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(460px,94vw);max-height:90vh;overflow:auto;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,10,14,.45)}
+dialog h3{font-size:15px;margin:18px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.file{position:relative;overflow:hidden;cursor:pointer}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.inline{display:flex;gap:8px;align-items:center}
+.inline > input{flex:1}
+textarea.out{min-height:120px;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+@media (max-width:360px){.stats{grid-template-columns:repeat(2,1fr)}.moods{gap:4px}.grid{grid-template-columns:1fr}}
+/* Hoa rơi: lớp trang trí, không chặn thao tác chạm */
+.petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.petals[hidden]{display:none}
+.petal{position:absolute;top:0;left:var(--x);width:var(--s);height:calc(var(--s) * .78);border-radius:150% 0 150% 0;background:linear-gradient(135deg,#ffe3ea,#f29bb4);opacity:.75;will-change:transform;backface-visibility:hidden;animation:fall var(--d) linear var(--delay) infinite}
+/* Một hoạt ảnh duy nhất chỉ dùng transform: chạy trên GPU, không vẽ lại trang */
+@keyframes fall{
+  0%{transform:translate3d(0,-40px,0) rotate(0deg)}
+  25%{transform:translate3d(22px,25vh,0) rotate(90deg)}
+  50%{transform:translate3d(-16px,50vh,0) rotate(180deg)}
+  75%{transform:translate3d(20px,75vh,0) rotate(270deg)}
+  100%{transform:translate3d(-8px,calc(100vh + 40px),0) rotate(360deg)}
+}
+.petals.paused .petal{animation-play-state:paused}
+@media (prefers-color-scheme:dark){.petal{opacity:.5}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.petals{display:none}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <div class="brand">Bé &amp; Mẹ</div>
+  <div class="row" style="margin:0">
+    <button type="button" class="btn small" id="musicBtn" data-act="music" data-nav="1" aria-pressed="false">♪ Nhạc nền</button>
+    <button type="button" class="btn small" data-act="settings">Cài đặt</button>
+  </div>
+</header>
+<div id="banner" class="banner" role="status" hidden></div>
+<main class="wrap">
+  <div class="datebar">
+    <button type="button" class="btn sq" data-act="prev" data-nav="1" aria-label="Ngày trước">‹</button>
+    <div class="mid">
+      <input type="date" id="dateInput" aria-label="Chọn ngày">
+      <div id="dateLabel" class="lbl"></div>
+    </div>
+    <button type="button" class="btn sq" data-act="next" data-nav="1" id="nextBtn" aria-label="Ngày sau">›</button>
+  </div>
+  <div class="today"><button type="button" class="chip" data-act="today" data-nav="1" id="todayBtn">Về hôm nay</button></div>
+  <div id="view"></div>
+</main>
+<nav class="tabbar" aria-label="Các mục chính">
+  <button type="button" data-tab="baby">Bé</button>
+  <button type="button" data-tab="mom">Mẹ</button>
+  <button type="button" data-tab="journal">Nhật ký</button>
+</nav>
+<div id="petals" class="petals" aria-hidden="true" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="settings" aria-labelledby="setTitle">
+  <form id="settingsForm" data-form="settings" autocomplete="off">
+    <h2 id="setTitle" style="font-size:18px;margin:0 0 10px">Cài đặt</h2>
+    <div class="grid">
+      <label class="field w">Tên bé<input name="babyName" maxlength="30" placeholder="Bé" data-write></label>
+      <label class="field w">Ngày sinh của bé<input type="date" name="birthDate" data-write></label>
+      <label class="field w">Mục tiêu nước uống mỗi ngày (ml)<input type="number" name="waterGoalMl" min="500" max="6000" step="100" inputmode="numeric" data-write></label>
+      <label class="field w">Khoảng cách giữa các cữ bú (giờ)<input type="number" name="feedInterval" min="1" max="8" step="0.25" inputmode="decimal" placeholder="VD: 3 hoặc 3.25 (3 giờ 15 phút)" data-write></label>
+    </div>
+    <div class="row">
+      <button type="submit" class="btn primary" data-write>Lưu cài đặt</button>
+      <button type="button" class="btn" data-act="close-settings">Đóng</button>
+    </div>
+  </form>
+  <div id="familyBox"></div>
+  <h3>Giao diện</h3>
+  <label class="check"><input type="checkbox" id="petalsToggle" data-field="petals"> Hoa rơi trên màn hình</label>
+  <label class="check"><input type="checkbox" id="soundToggle" data-field="sound"> Âm thanh: tiếng "ting" khi ghi, chuông khi đến giờ bú</label>
+  <div class="grid" style="margin-top:8px">
+    <label class="field">Nhạc nền<select id="musicType" data-field="music-type">
+      <option value="box">Hộp nhạc ru bé</option>
+      <option value="rain">Mưa nhẹ</option>
+      <option value="waves">Sóng biển</option>
+    </select></label>
+    <label class="field">Âm lượng nhạc nền<input type="range" id="musicVol" data-field="music-vol" min="0" max="100" step="5"></label>
+  </div>
+  <h3>Sao lưu và khôi phục</h3>
+  <p id="dlgMsg" class="hint" aria-live="polite"></p>
+  <div class="row">
+    <button type="button" class="btn" data-act="export">Xuất sao lưu</button>
+    <label class="btn file">Nhập sao lưu<input type="file" accept="application/json,.json" data-field="import" data-write></label>
+  </div>
+  <div id="exportBox" hidden>
+    <p class="hint">Không tải được file trực tiếp. Hãy chọn toàn bộ nội dung dưới đây rồi sao chép vào một file .json.</p>
+    <textarea id="exportText" class="out" readonly></textarea>
+  </div>
+  <div class="row"><button type="button" class="btn danger" data-act="clear" data-write>Xóa toàn bộ dữ liệu</button></div>
+</dialog>
+<script src="firebase-config.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* @pure:start */
+/* ===== Hằng số ===== */
+const STORE_KEY = 'be-me-tracker:v1';
+const DAY_MS = 864e5;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DEFAULT_SETTINGS = { babyName: 'Bé', birthDate: '', waterGoalMl: 2000, feedInterval: 3 };
+const LEGACY_CUP_ML = 250;
+const DRINK_PRESETS = [100, 150, 200, 250, 300, 500];
+const SKIN_STEPS = {
+  am: [['cleanser', 'Sữa rửa mặt'], ['toner', 'Toner'], ['serum', 'Serum'], ['moist', 'Kem dưỡng ẩm'], ['sun', 'Kem chống nắng']],
+  pm: [['remover', 'Tẩy trang'], ['cleanser', 'Sữa rửa mặt'], ['toner', 'Toner'], ['treat', 'Serum hoặc điều trị'], ['moist', 'Kem dưỡng ẩm']],
+};
+const MASK_TYPES = ['Mặt nạ giấy', 'Mặt nạ đất sét', 'Mặt nạ ngủ', 'Mặt nạ dưỡng ẩm', 'Khác'];
+const MILK_KINDS = ['Sữa mẹ', 'Sữa công thức', 'Sữa khác'];
+const REACTIONS = ['Ăn ngon', 'Ăn ít', 'Không chịu ăn', 'Nôn hoặc trớ', 'Nghi dị ứng'];
+const FOOD_SUGGESTIONS = ['Cháo', 'Bột yến mạch', 'Bí đỏ nghiền', 'Khoai lang nghiền', 'Chuối nghiền', 'Táo hấp nghiền', 'Lòng đỏ trứng', 'Thịt băm', 'Cá hồi'];
+const MOODS = [
+  { v: 5, emoji: '😄', label: 'Rất vui' },
+  { v: 4, emoji: '🙂', label: 'Vui' },
+  { v: 3, emoji: '😐', label: 'Bình thường' },
+  { v: 2, emoji: '😔', label: 'Buồn' },
+  { v: 1, emoji: '😣', label: 'Rất mệt' },
+];
+const EMOTION_TAGS = ['Biết ơn', 'Bình yên', 'Hạnh phúc', 'Hy vọng', 'Mệt mỏi', 'Lo lắng', 'Buồn', 'Giận'];
+const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const PREFIX = { baby: 'b', mom: 'm', journal: 'j' };
+const SECTION_OF = { b: 'baby', m: 'mom', j: 'journal' };
+
+/* ===== Ngày giờ theo giờ địa phương (không dùng UTC để tránh lệch ngày) ===== */
+const pad = (n) => String(n).padStart(2, '0');
+const parseKey = (k) => { const [y, m, d] = String(k).split('-').map(Number); return new Date(y, m - 1, d); };
+const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayKey = () => keyOf(new Date());
+const isToday = (k) => k === todayKey();
+const isDayKey = (k) => DATE_RE.test(String(k || '')) && keyOf(parseKey(k)) === k;
+const shiftKey = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const lastDays = (k, n) => Array.from({ length: n }, (_, i) => shiftKey(k, i - (n - 1)));
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const hmToMin = (hm) => { const [h, m] = String(hm || '').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const fmtLong = (k) => (isDayKey(k) ? parseKey(k).toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) : '');
+const fmtShort = (k) => (isDayKey(k) ? `${k.slice(8, 10)}/${k.slice(5, 7)}` : '');
+const fmtDuration = (mins) => { const h = Math.floor(mins / 60), m = mins % 60; return h ? `${h} giờ ${m} phút` : `${m} phút`; };
+const agoText = (hm) => {
+  const n = new Date();
+  const diff = n.getHours() * 60 + n.getMinutes() - hmToMin(hm);
+  return diff < 1 ? 'vừa xong' : `${fmtDuration(diff)} trước`;
+};
+function ageText(birth, k) {
+  if (!isDayKey(birth) || !isDayKey(k)) return '';
+  const days = Math.round((parseKey(k) - parseKey(birth)) / DAY_MS);
+  if (days < 0) return '';
+  if (days === 0) return 'Mới chào đời hôm nay';
+  if (days < 60) return `${days} ngày tuổi`;
+  return `${Math.floor(days / 30.44)} tháng tuổi`;
+}
+
+/* ===== Số liệu ===== */
+const sumMl = (feeds) => feeds.reduce((s, f) => s + (Number.isFinite(f.ml) ? f.ml : 0), 0);
+const byTime = (arr) => [...arr].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+function avgGapMin(feeds) {
+  const t = byTime(feeds).map((f) => hmToMin(f.time));
+  if (t.length < 2) return 0;
+  let sum = 0;
+  for (let i = 1; i < t.length; i++) sum += t[i] - t[i - 1];
+  return Math.round(sum / (t.length - 1));
+}
+
+/* ===== Chuẩn hóa dữ liệu (dữ liệu từ máy chủ hoặc file sao lưu đều coi là không tin cậy) ===== */
+const uid = () => (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const dayId = (prefix, k) => `${prefix}_${k}`;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const str = (x) => (x == null ? '' : String(x));
+const strArr = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []);
+const objArr = (a) => (Array.isArray(a) ? a.filter((x) => x && typeof x === 'object') : []);
+// Danh sách có thể ở dạng mảng hoặc dạng map {id: mục} (dạng map dùng khi cả nhà cùng ghi)
+const listOf = (a) => (Array.isArray(a) ? a : a && typeof a === 'object' ? Object.entries(a).map(([id, v]) => (v && typeof v === 'object' ? { ...v, id } : null)) : []);
+const byOf = (x) => str(x.by).slice(0, 30);
+const idOf = (x, i) => (x.id != null && x.id !== '' ? String(x.id) : `i${i}`);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function normFeed(x, i) {
+  const ml = x.ml === '' || x.ml == null ? null : Number(x.ml);
+  return { id: idOf(x, i), time: str(x.time), kind: str(x.kind), ml: Number.isFinite(ml) ? ml : null, note: str(x.note), by: byOf(x) };
+}
+function normSolid(x, i) {
+  return { id: idOf(x, i), time: str(x.time), food: str(x.food), amount: str(x.amount), reaction: str(x.reaction), note: str(x.note), by: byOf(x) };
+}
+function normMed(x, i) {
+  return { id: idOf(x, i), time: str(x.time), name: str(x.name), dose: str(x.dose), note: str(x.note), by: byOf(x) };
+}
+function normDrink(x, i) {
+  return { id: idOf(x, i), time: str(x.time), ml: clamp(Math.round(Number(x.ml)) || 0, 0, 3000) };
+}
+const waterMl = (d) => d.drinks.reduce((s, x) => s + x.ml, 0);
+const HM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+function normMomMed(x, i) {
+  return { id: idOf(x, i), time: HM_RE.test(str(x.time)) ? str(x.time) : '', name: str(x.name), dose: str(x.dose), note: str(x.note) };
+}
+function takenMap(m) {
+  const out = {};
+  if (m && typeof m === 'object' && !Array.isArray(m)) {
+    for (const [key, v] of Object.entries(m)) if (/^[\w.:~@+-]{1,80}$/.test(key) && v !== '' && v != null) out[key] = str(v);
+  }
+  return out;
+}
+// Trạng thái một liều trong ngày: đã uống / sắp tới / đến giờ / quá giờ
+function medStatus(item, takenAt, nowMin) {
+  if (takenAt) return { kind: 'done', text: HM_RE.test(takenAt) ? `Đã uống lúc ${takenAt}` : 'Đã uống' };
+  if (!item.time) return { kind: 'open', text: 'Chưa uống' };
+  const diff = nowMin - hmToMin(item.time);
+  if (diff < 0) return { kind: 'soon', text: `Còn ${fmtDuration(-diff)}` };
+  if (diff < 1) return { kind: 'due', text: 'Đến giờ uống' };
+  return { kind: 'late', text: `Quá giờ ${fmtDuration(diff)}` };
+}
+function normGoal(x, i) {
+  return { id: idOf(x, i), text: str(x.text), createdAt: str(x.createdAt), done: !!x.done, doneAt: str(x.doneAt) };
+}
+function normDay(section, d) {
+  const b = d && typeof d === 'object' ? d : {};
+  if (section === 'baby') {
+    return {
+      feeds: objArr(listOf(b.feeds)).map(normFeed),
+      solids: objArr(listOf(b.solids)).map(normSolid),
+      meds: objArr(listOf(b.meds)).map(normMed),
+      vitamin: b.vitamin && typeof b.vitamin === 'object' ? { time: str(b.vitamin.time), by: byOf(b.vitamin) } : null,
+    };
+  }
+  if (section === 'mom') {
+    const skin = b.skin && typeof b.skin === 'object' ? b.skin : {};
+    return {
+      drinks: objArr(b.drinks).length
+        ? objArr(b.drinks).map(normDrink).filter((x) => x.ml > 0)
+        : (Number(b.water) > 0 ? [{ id: 'cu', time: '', ml: clamp(Math.round(Number(b.water)), 0, 60) * LEGACY_CUP_ML }] : []),
+      mask: b.mask && typeof b.mask === 'object' ? { type: str(b.mask.type) || MASK_TYPES[0], note: str(b.mask.note) } : null,
+      skin: { am: strArr(skin.am), pm: strArr(skin.pm) }, // giữ lại dữ liệu skin care cũ, không còn hiển thị
+      medsTaken: takenMap(b.medsTaken),
+      mood: clamp(Math.round(Number(b.mood)) || 0, 0, 5),
+      moodNote: str(b.moodNote),
+    };
+  }
+  const g = Array.isArray(b.gratitude) ? b.gratitude : [];
+  return {
+    emotions: strArr(b.emotions),
+    emotionText: str(b.emotionText),
+    gratitude: [0, 1, 2].map((i) => str(g[i])),
+    manifestText: str(b.manifestText),
+    affirmation: str(b.affirmation),
+    action: str(b.action),
+    actionDone: !!b.actionDone,
+  };
+}
+function isEmptyDay(section, d) {
+  if (section === 'baby') return !d.feeds.length && !d.solids.length && !d.meds.length && !d.vitamin;
+  if (section === 'mom') return !d.drinks.length && !d.mask && !d.skin.am.length && !d.skin.pm.length && !d.mood && !d.moodNote && !Object.keys(d.medsTaken).length;
+  return !d.emotions.length && !d.emotionText && !d.gratitude.some(Boolean) && !d.manifestText && !d.affirmation && !d.action && !d.actionDone;
+}
+function normSettings(s) {
+  const b = s && typeof s === 'object' ? s : {};
+  return {
+    babyName: str(b.babyName).trim().slice(0, 30) || DEFAULT_SETTINGS.babyName,
+    birthDate: isDayKey(b.birthDate) ? b.birthDate : '',
+    waterGoalMl: clamp(Math.round(Number(b.waterGoalMl) || Number(b.waterGoal) * LEGACY_CUP_ML) || DEFAULT_SETTINGS.waterGoalMl, 500, 6000),
+    feedInterval: clamp(Math.round(Number(b.feedInterval) * 4) / 4 || DEFAULT_SETTINGS.feedInterval, 1, 8),
+  };
+}
+const FEED_PRESETS = [2, 2.5, 3, 3.5, 4];
+const fmtHours = (h) => fmtDuration(Math.round(h * 60)).replace(' 0 phút', '');
+// Cữ bú tiếp theo = lần bú cuối hôm nay (hoặc cuối hôm qua nếu hôm nay chưa bú) + khoảng cách cài đặt
+function nextFeed(todayFeeds, yesterdayFeeds, intervalH, nowMin) {
+  const mins = (arr) => arr.filter((f) => /^\d{1,2}:\d{2}$/.test(f.time)).map((f) => hmToMin(f.time));
+  const t = mins(todayFeeds);
+  let last;
+  if (t.length) last = Math.max(...t);
+  else {
+    const y = mins(yesterdayFeeds);
+    if (!y.length) return null;
+    last = Math.max(...y) - 1440;
+  }
+  const due = last + Math.round(intervalH * 60);
+  const m = ((due % 1440) + 1440) % 1440;
+  return { at: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`, remain: due - nowMin, tomorrow: due >= 1440 };
+}
+// Mục Bé và thông tin của bé là dữ liệu chung của gia đình; còn lại là riêng từng người
+const BABY_KEYS = ['babyName', 'birthDate', 'feedInterval'];
+const isFamilyDoc = (id) => /^b_/.test(String(id)) || id === 'babySettings';
+const BABY_DOC = new WeakSet(); // trạng thái đã nhận tài liệu babySettings thì không lấy thông tin bé từ settings riêng
+// Mã hóa một ngày của bé thành dạng map để nhiều người ghi cùng lúc không đè mất mục của nhau
+function encodeBabyDay(body, prevRaw, del) {
+  const out = {};
+  for (const key of ['feeds', 'solids', 'meds']) {
+    const m = {};
+    for (const e of (body ? body[key] : [])) { const { id, ...rest } = e; m[id] = rest; }
+    const prev = prevRaw && prevRaw[key] && typeof prevRaw[key] === 'object' && !Array.isArray(prevRaw[key]) ? prevRaw[key] : {};
+    for (const k of Object.keys(prev)) if (!(k in m)) m[k] = del();
+    out[key] = m;
+  }
+  out.vitamin = body && body.vitamin ? body.vitamin : null;
+  return out;
+}
+const newState = () => ({ settings: { ...DEFAULT_SETTINGS }, baby: {}, mom: {}, journal: {}, manifests: [], momMeds: [] });
+
+/* ===== Ánh xạ tài liệu <-> trạng thái (mỗi ngày một tài liệu cho từng mục) ===== */
+function parseDocId(id) {
+  const m = /^([bmj])_(\d{4}-\d{2}-\d{2})$/.exec(String(id));
+  if (m) return { section: SECTION_OF[m[1]], day: m[2] };
+  if (id === 'settings' || id === 'goals' || id === 'momMeds' || id === 'babySettings') return { special: id };
+  return null;
+}
+function allDocIds(st) {
+  const ids = ['settings', 'babySettings', 'goals', 'momMeds'];
+  for (const sec of ['baby', 'mom', 'journal']) {
+    for (const day of Object.keys(st[sec])) ids.push(dayId(PREFIX[sec], day));
+  }
+  return ids;
+}
+function docBody(st, id) {
+  const p = parseDocId(id);
+  if (!p) return null;
+  if (p.special === 'settings') return { ...normSettings(st.settings) };
+  if (p.special === 'babySettings') { const n = normSettings(st.settings); return { babyName: n.babyName, birthDate: n.birthDate, feedInterval: n.feedInterval }; }
+  if (p.special === 'goals') return st.manifests.length ? { items: st.manifests } : null;
+  if (p.special === 'momMeds') return st.momMeds.length ? { items: st.momMeds } : null;
+  const d = normDay(p.section, st[p.section][p.day]);
+  return isEmptyDay(p.section, d) ? null : d;
+}
+function applyDoc(st, id, data) {
+  const p = parseDocId(id);
+  if (!p) return;
+  if (p.special === 'settings') {
+    if (!data) return;
+    const pick = BABY_DOC.has(st) ? { waterGoalMl: data.waterGoalMl, waterGoal: data.waterGoal } : data;
+    const merged = { ...st.settings, ...pick };
+    if (pick.waterGoalMl == null) delete merged.waterGoalMl;
+    st.settings = normSettings(merged);
+    return;
+  }
+  if (p.special === 'babySettings') {
+    if (!data) return;
+    BABY_DOC.add(st);
+    st.settings = normSettings({ ...st.settings, babyName: data.babyName, birthDate: data.birthDate, feedInterval: data.feedInterval });
+    return;
+  }
+  if (p.special === 'goals') { st.manifests = data ? objArr(data.items).map(normGoal) : []; return; }
+  if (p.special === 'momMeds') { st.momMeds = data ? objArr(data.items).map(normMomMed) : []; return; }
+  if (data) st[p.section][p.day] = normDay(p.section, data);
+  else delete st[p.section][p.day];
+}
+const hasAnyData = (st) => allDocIds(st).some((id) => id !== 'settings' && id !== 'babySettings' && docBody(st, id) !== null);
+function fromBackup(raw) {
+  let obj;
+  try { obj = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return null; }
+  const d = obj && obj.app === 'be-me-tracker' && obj.data ? obj.data : obj;
+  if (!d || typeof d !== 'object' || !d.baby || !d.mom || !d.journal) return null;
+  if (typeof d.baby !== 'object' || typeof d.mom !== 'object' || typeof d.journal !== 'object') return null;
+  const st = newState();
+  st.settings = normSettings(d.settings);
+  for (const day of Object.keys(d.baby)) if (isDayKey(day)) st.baby[day] = normDay('baby', d.baby[day]);
+  for (const day of Object.keys(d.mom)) if (isDayKey(day)) st.mom[day] = normDay('mom', d.mom[day]);
+  for (const day of Object.keys(d.journal)) if (isDayKey(day)) st.journal[day] = normDay('journal', d.journal[day]);
+  st.manifests = objArr(d.manifests).map(normGoal);
+  st.momMeds = objArr(d.momMeds).map(normMomMed);
+  return st;
+}
+
+/* ===== Phân tích: chuỗi tâm trạng thấp, danh sách thực phẩm đã thử ===== */
+function lowMoodStreak(st, k) {
+  let n = 0;
+  let cur = k;
+  for (let i = 0; i < 14; i++) {
+    const m = st.mom[cur] ? normDay('mom', st.mom[cur]).mood : 0;
+    if (m && m <= 2) n++;
+    else break;
+    cur = shiftKey(cur, -1);
+  }
+  return n;
+}
+function foodList(st) {
+  const map = new Map();
+  Object.keys(st.baby).filter(isDayKey).sort().forEach((day) => {
+    normDay('baby', st.baby[day]).solids.forEach((s) => {
+      const name = s.food.trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      const cur = map.get(key);
+      if (cur) cur.count++;
+      else map.set(key, { name, first: day, count: 1 });
+    });
+  });
+  return [...map.values()];
+}
+/* @pure:end */
+
+/* ===== Trạng thái ứng dụng ===== */
+let state = newState();
+let selectedDate = todayKey();
+let currentTab = 'baby';
+let journalTab = 'emotion';
+let backend = 'local';            // 'db': lưu theo tài khoản; 'local': lưu trên trình duyệt
+let cols = { user: null, family: null }; // nơi lưu riêng và nơi lưu chung của gia đình
+let unsubs = [];
+const confirmed = new Set();
+let expectedParts = 1;
+let me = '';                      // tên người đang ghi, hiện cạnh mỗi lần bú / ăn / thuốc
+let fbMode = false;
+let writePermission = null;       // true / false / null: quyền ghi của người xem (null = chưa rõ)
+let downloadsApi = null;
+let ready = false;
+let readOnly = false;
+let pendingRender = false;
+let armedKey = '';
+let armTimer = 0;
+let flushTimer = 0;
+let flushing = false;
+let localTimer = 0;
+let slowTimer = 0;
+let toastTimer = 0;
+const dirty = new Set();          // tài liệu đã đổi trên máy này, chưa ghi
+const inflight = new Set();       // tài liệu đang được ghi
+const serverIds = new Set();      // tài liệu đang có trên máy chủ (theo các lần nhận)
+const notes = new Map();
+const LOST_ACCESS = new Set(['revoked', 'not_granted', 'capability_disabled', 'capability_removed']);
+const KNOWN_CODES = new Set(['invalid_argument', 'resource_exhausted', 'quota_exceeded', 'unavailable', 'revoked', 'not_granted', 'capability_disabled', 'capability_removed', 'transform_error']);
+const canWrite = () => ready && !readOnly;
+
+const $ = (id) => document.getElementById(id);
+const view = $('view');
+const bannerEl = $('banner');
+const toastEl = $('toast');
+const dateInput = $('dateInput');
+const dateLabel = $('dateLabel');
+const nextBtn = $('nextBtn');
+const todayBtn = $('todayBtn');
+const settingsDlg = $('settings');
+const settingsForm = $('settingsForm');
+const dlgMsg = $('dlgMsg');
+const exportBox = $('exportBox');
+const exportText = $('exportText');
+
+/* ===== Thông báo ===== */
+function note(key, msg) {
+  if (msg) notes.set(key, msg);
+  else notes.delete(key);
+  const txt = [...notes.values()].join(' ');
+  bannerEl.textContent = txt;
+  bannerEl.hidden = !txt;
+}
+function toast(msg) {
+  if (/^Đã (thêm|ghi|lưu|đặt|xóa)/.test(msg)) playTap();
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  if (settingsDlg.open) dlgMsg.textContent = msg;
+}
+
+/* ===== Lưu trữ: db (theo tài khoản) hoặc localStorage (dự phòng) ===== */
+function localRaw() {
+  try { return localStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; }
+}
+function saveLocal() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ app: 'be-me-tracker', data: state }));
+    note('ls', '');
+  } catch (e) {
+    note('ls', 'Trình duyệt không cho lưu dữ liệu trên thiết bị này. Hãy xuất sao lưu ngay.');
+  }
+}
+function scheduleLocalSave() {
+  clearTimeout(localTimer);
+  localTimer = setTimeout(saveLocal, 300);
+}
+function backupCorrupt(raw) {
+  try { localStorage.setItem(`${STORE_KEY}:hong-${Date.now()}`, raw); } catch (e) { /* bỏ qua */ }
+  note('corrupt', 'Dữ liệu cũ trên trình duyệt bị lỗi nên đã được giữ riêng để không mất.');
+}
+function touch(id) {
+  if (backend === 'db') {
+    dirty.add(id);
+    scheduleFlush(400);
+  } else {
+    scheduleLocalSave();
+  }
+}
+function scheduleFlush(ms) {
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(flush, ms);
+}
+async function flush() {
+  if (backend !== 'db' || !cols.user || readOnly || !dirty.size) return;
+  if (flushing) { scheduleFlush(500); return; }
+  flushing = true;
+  const ids = [...dirty];
+  dirty.clear();
+  let retry = false;
+  let quota = false;
+  let invalid = false;
+  for (const id of ids) {
+    inflight.add(id);
+    try {
+      const body = docBody(state, id);
+      const col = colFor(id);
+      if (body === null) await col.doc(id).delete();
+      else await col.doc(id).set(body);
+      inflight.delete(id);
+    } catch (e) {
+      inflight.delete(id);
+      const code = e && e.code;
+      if (LOST_ACCESS.has(code)) {
+        flushing = false;
+        setReadOnly('Quyền truy cập đã thay đổi, trang chỉ còn chế độ xem.');
+        return;
+      }
+      if (code === 'invalid_argument' || code === 'transform_error') {
+        if (writePermission !== true) {
+          // Không có quyền ghi (hoặc chưa rõ): chỉ xem cho đến hết lượt truy cập này
+          flushing = false;
+          setReadOnly('Bạn chỉ có quyền xem trang này, nên thay đổi sẽ không được lưu.');
+          return;
+        }
+        invalid = true; // dữ liệu lỗi thì thử lại cũng không được: bỏ qua mục này
+      } else {
+        dirty.add(id);
+        if (code === 'quota_exceeded') quota = true;
+        else retry = true; // unavailable, resource_exhausted, hoặc mã lạ: thử lại sau
+      }
+    }
+  }
+  flushing = false;
+  note('quota', quota ? 'Trang đã đầy dung lượng lưu trữ. Hãy xóa bớt dữ liệu cũ hoặc xuất sao lưu.' : '');
+  note('save', retry ? 'Mất kết nối khi lưu. Hệ thống sẽ tự thử lại; dữ liệu vẫn còn trên màn hình.' : '');
+  note('invalid', invalid ? 'Có một mục không lưu được vì dữ liệu không hợp lệ. Các mục khác vẫn được lưu.' : '');
+  if (retry) scheduleFlush(6000);
+}
+function colFor(id) {
+  return cols.family && isFamilyDoc(id) ? cols.family : cols.user;
+}
+function setReadOnly(msg) {
+  readOnly = true;
+  note('readonly', msg);
+  renderTab();
+}
+
+/* ===== Đồng bộ thời gian thực: đăng ký một lần cho toàn bộ dữ liệu của người dùng ===== */
+function onSnap(snap, part) {
+  let changed = false;
+  for (const c of snap.docChanges()) {
+    const id = c.doc.id;
+    const exists = c.type !== 'removed' && c.doc.exists === true;
+    if (exists) serverIds.add(id);
+    else serverIds.delete(id);
+    if (dirty.has(id) || inflight.has(id)) continue; // bản trên máy này mới hơn
+    const before = JSON.stringify(docBody(state, id));
+    applyDoc(state, id, exists ? c.doc.data() : null);
+    if (JSON.stringify(docBody(state, id)) !== before) changed = true;
+  }
+  if (!snap.metadata.fromCache) confirmed.add(part);
+  if (!snap.metadata.fromCache && confirmed.size >= expectedParts) {
+    clearTimeout(slowTimer);
+    note('slow', '');
+    note('err', '');
+    if (!ready) {
+      ready = true;
+      if (serverIds.size === 0) maybeMigrateLocal();
+      changed = true;
+    }
+  }
+  if (changed) refreshView();
+}
+function onListenError(e) {
+  const code = e && e.code;
+  clearTimeout(slowTimer);
+  note('slow', '');
+  if (code === 'revoked') {
+    setReadOnly('Quyền truy cập đã thay đổi, trang chỉ còn chế độ xem.');
+    return;
+  }
+  if (code === 'unavailable' || !KNOWN_CODES.has(code)) {
+    // Máy chủ ngừng phản hồi thì phải đăng ký lại; mã lạ được coi như tạm thời
+    note('err', 'Mất kết nối với máy chủ, đang kết nối lại.');
+    setTimeout(resubscribe, 15000);
+    return;
+  }
+  note('err', 'Không đọc được dữ liệu từ máy chủ. Hãy tải lại trang hoặc thử lại sau.');
+}
+function subscribe() {
+  unsubs.forEach((u) => { try { u(); } catch (e) { /* đã dừng */ } });
+  unsubs = [];
+  confirmed.clear();
+  const list = cols.family && cols.family !== cols.user ? [cols.user, cols.family] : [cols.user];
+  expectedParts = list.length;
+  list.forEach((c, i) => {
+    const u = c.onSnapshot((snap) => onSnap(snap, i), onListenError);
+    if (typeof u === 'function') unsubs.push(u);
+  });
+}
+function resubscribe() {
+  try {
+    subscribe();
+  } catch (e) {
+    note('err', 'Không kết nối lại được. Hãy tải lại trang.');
+  }
+}
+function startSlowTimer() {
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => {
+    if (!ready) note('slow', 'Chưa tải được dữ liệu từ máy chủ. Vẫn đang chờ kết nối, hãy kiểm tra mạng.');
+  }, 10000);
+}
+function maybeMigrateLocal() {
+  if (readOnly) return;
+  const old = fromBackup(localRaw());
+  if (!old || !hasAnyData(old)) return;
+  state = old;
+  allDocIds(state).forEach((id) => dirty.add(id));
+  scheduleFlush(0);
+  toast('Đã chuyển dữ liệu đã lưu trên trình duyệt này sang tài khoản của bạn.');
+}
+async function canWriteShared(user) {
+  try {
+    const v = typeof user.can === 'function' ? await user.can('data.write') : null;
+    return v === true || v === false ? v : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/* ===== Truy cập khả năng của artifact: có thể là null, phải dự phòng ===== */
+// window.claude chỉ có use(); kết quả có thể đến sau, nên chờ tối đa 10 giây rồi coi như không có
+function useCap(name) {
+  // Chạy ngoài Claude (GitHub Pages, mở file trực tiếp): không chờ, dùng ngay bộ nhớ trình duyệt
+  if (/\.github\.io$/i.test(location.hostname) || location.protocol === 'file:') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    let tries = 0;
+    const tick = () => {
+      const c = window.claude;
+      if (c && typeof c.use === 'function') {
+        Promise.resolve()
+          .then(() => c.use(name))
+          .then((ns) => resolve(ns || null), () => resolve(null));
+        return;
+      }
+      if (++tries > 100) { resolve(null); return; }
+      setTimeout(tick, 100);
+    };
+    tick();
+  });
+}
+
+/* ===== Thao tác dữ liệu ===== */
+const readDay = (sec, k) => normDay(sec, state[sec][k]);
+function writeDay(sec, k) {
+  const d = normDay(sec, state[sec][k]);
+  state[sec][k] = d;
+  return d;
+}
+function removeItem(kind, id) {
+  if (kind === 'mommed') {
+    state.momMeds = state.momMeds.filter((x) => x.id !== id);
+    touch('momMeds');
+    return;
+  }
+  if (kind === 'drink') {
+    const d = writeDay('mom', selectedDate);
+    d.drinks = d.drinks.filter((x) => x.id !== id);
+    touch(dayId('m', selectedDate));
+    return;
+  }
+  if (kind === 'goal') {
+    state.manifests = state.manifests.filter((g) => g.id !== id);
+    touch('goals');
+    return;
+  }
+  const key = kind === 'feed' ? 'feeds' : kind === 'solid' ? 'solids' : 'meds';
+  const d = writeDay('baby', selectedDate);
+  d[key] = d[key].filter((x) => x.id !== id);
+  touch(dayId('b', selectedDate));
+}
+// Xóa 2 bước: chạm lần đầu để xác nhận, chạm lần nữa trong 3 giây để xóa
+function armOrRun(key, refresh, run) {
+  clearTimeout(armTimer);
+  if (armedKey !== key) {
+    armedKey = key;
+    armTimer = setTimeout(() => { armedKey = ''; refresh(); }, 3000);
+    refresh();
+    return;
+  }
+  armedKey = '';
+  run();
+}
+function clearAll(el) {
+  if (!canWrite()) return;
+  const label = () => { el.textContent = armedKey === 'clear' ? 'Chạm lần nữa để xóa hết' : 'Xóa toàn bộ dữ liệu'; };
+  armOrRun('clear', label, () => {
+    const shared = !!cols.family;
+    if (backend === 'db') allDocIds(state).filter((id) => !(shared && isFamilyDoc(id))).forEach((id) => dirty.add(id));
+    const keepBaby = state.baby;
+    const keepSettings = state.settings;
+    state = newState();
+    if (shared) {
+      state.baby = keepBaby;
+      BABY_KEYS.forEach((key) => { state.settings[key] = keepSettings[key]; });
+    }
+    touch('settings');
+    settingsDlg.close();
+    renderAll();
+    toast(shared ? 'Đã xóa dữ liệu riêng của bạn. Dữ liệu chung của bé vẫn giữ nguyên.' : 'Đã xóa toàn bộ dữ liệu.');
+  });
+}
+
+/* ===== Sao lưu và khôi phục ===== */
+async function exportBackup() {
+  if (!ready) { toast('Đang tải dữ liệu, bạn thử lại sau nhé.'); return; }
+  const json = JSON.stringify({ app: 'be-me-tracker', version: 1, exportedAt: new Date().toISOString(), data: state }, null, 2);
+  const filename = `be-me-sao-luu-${todayKey()}.json`;
+  if (downloadsApi) {
+    try {
+      await downloadsApi.save({ filename, data: json });
+      toast('Đã lưu file sao lưu.');
+      return;
+    } catch (e) {
+      if (e && e.code === 'declined') { toast('Bạn đã hủy lưu file.'); return; }
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(json);
+    toast('Đã sao chép dữ liệu. Hãy dán vào một file .json để lưu.');
+    return;
+  } catch (e) { /* trình duyệt không cho sao chép tự động */ }
+  exportText.value = json;
+  exportBox.hidden = false;
+  exportText.focus();
+  exportText.select();
+  toast('Chọn toàn bộ nội dung trong ô và sao chép để lưu.');
+}
+function importFile(file) {
+  if (!file || !canWrite()) return;
+  if (file.size > 8e6) { toast('File quá lớn, không nhập được.'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const next = fromBackup(String(reader.result || ''));
+    if (!next) { toast('File này không phải bản sao lưu của trang.'); return; }
+    try {
+      localStorage.setItem(`${STORE_KEY}:truoc-khi-nhap`, JSON.stringify({ app: 'be-me-tracker', data: state }));
+    } catch (e) { /* bỏ qua: vẫn nhập được */ }
+    const ids = new Set([...allDocIds(state), ...allDocIds(next)]);
+    state = next;
+    if (backend === 'db') ids.forEach((id) => dirty.add(id));
+    touch('settings');
+    renderAll();
+    toast('Đã nhập dữ liệu. Bản cũ được giữ tạm trên trình duyệt này.');
+  };
+  reader.onerror = () => toast('Không đọc được file.');
+  reader.readAsText(file);
+}
+
+/* ===== Hiển thị ===== */
+const LAYOUT = {
+  baby: ['summary', 'milk', 'solids', 'vitamin', 'meds'],
+  mom: ['water', 'mommeds', 'mask', 'mood'],
+  journal: ['jnav', 'jbody', 'jhistory'],
+};
+function defaultTime() { return isToday(selectedDate) ? nowHM() : '12:00'; }
+function renderAll() {
+  renderDateBar();
+  renderTab();
+}
+function renderDateBar() {
+  dateInput.value = selectedDate;
+  dateInput.max = todayKey();
+  dateLabel.textContent = fmtLong(selectedDate) + (isToday(selectedDate) ? ' · hôm nay' : '');
+  nextBtn.disabled = selectedDate >= todayKey();
+  todayBtn.disabled = isToday(selectedDate);
+}
+function renderTab() {
+  document.querySelectorAll('.tabbar [data-tab]').forEach((b) => {
+    if (b.dataset.tab === currentTab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  if (!ready) {
+    view.innerHTML = gateHtml();
+    return;
+  }
+  view.innerHTML = LAYOUT[currentTab].map((n) => `<section class="card" data-card="${n}"></section>`).join('');
+  LAYOUT[currentTab].forEach(redraw);
+}
+function redraw(name) {
+  const el = view.querySelector(`[data-card="${name}"]`);
+  if (!el || !CARDS[name]) return;
+  el.innerHTML = CARDS[name]();
+  if (readOnly) el.querySelectorAll('input,select,textarea,button:not([data-nav])').forEach((x) => { x.disabled = true; });
+}
+function refreshView() {
+  const a = document.activeElement;
+  if (a && view.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
+    pendingRender = true; // đang gõ dở thì chưa vẽ lại, tránh mất con trỏ
+    return;
+  }
+  renderTab();
+}
+view.addEventListener('focusout', () => {
+  if (!pendingRender) return;
+  setTimeout(() => {
+    if (pendingRender) { pendingRender = false; refreshView(); }
+  }, 0);
+});
+function setDate(k) {
+  if (!isDayKey(k)) return;
+  selectedDate = k > todayKey() ? todayKey() : k;
+  renderDateBar();
+  renderTab();
+}
+function switchTab(t) {
+  if (t !== currentTab) {
+    currentTab = t;
+    renderTab();
+  }
+  window.scrollTo(0, 0);
+}
+function openSettings() {
+  settingsForm.elements.babyName.value = state.settings.babyName;
+  settingsForm.elements.birthDate.value = state.settings.birthDate;
+  settingsForm.elements.waterGoalMl.value = String(state.settings.waterGoalMl);
+  $('petalsToggle').checked = !$('petals').hidden;
+  $('soundToggle').checked = soundOn;
+  $('musicType').value = musicPrefs.type;
+  $('musicVol').value = String(musicPrefs.vol);
+  settingsForm.elements.feedInterval.value = String(state.settings.feedInterval);
+  const ok = canWrite();
+  settingsDlg.querySelectorAll('[data-write]').forEach((el) => { el.disabled = !ok; });
+  renderFamilyBox();
+  exportBox.hidden = true;
+  dlgMsg.textContent = '';
+  if (typeof settingsDlg.showModal === 'function') settingsDlg.showModal();
+  else settingsDlg.setAttribute('open', '');
+}
+
+/* ===== Các khối giao diện ===== */
+function chart(keys, values, goal) {
+  const max = Math.max(goal || 0, ...values, 1);
+  return `<div class="chart" role="img" aria-label="Biểu đồ 7 ngày gần nhất">${values.map((v, i) => `
+    <div class="col${keys[i] === selectedDate ? ' sel' : ''}">
+      <span class="v">${v || ''}</span>
+      <div class="bw"><div class="b" style="height:${Math.round((v / max) * 100)}%"></div></div>
+      <span class="l">${WEEKDAYS[parseKey(keys[i]).getDay()]}</span>
+    </div>`).join('')}</div>`;
+}
+function delBtn(kind, id, cards) {
+  const key = `${kind}:${id}`;
+  const on = armedKey === key;
+  return `<button type="button" class="del${on ? ' armed' : ''}" data-act="del" data-kind="${kind}" data-id="${esc(id)}" data-cards="${cards}" aria-label="${on ? 'Chạm lần nữa để xóa' : 'Xóa mục này'}">${on ? 'Chạm lại để xóa' : '✕'}</button>`;
+}
+const feedRow = (f) => `<li class="item">
+  <span class="pill">${esc(f.time)}</span>
+  <div class="body"><b>${f.ml == null ? 'Bú (không ghi lượng)' : `${f.ml} ml`}</b>
+    <span class="muted">${esc(f.kind)}${f.note ? ' · ' + esc(f.note) : ''}${f.by ? ' · ' + esc(f.by) + ' ghi' : ''}</span></div>
+  ${delBtn('feed', f.id, 'milk summary')}
+</li>`;
+const solidRow = (s) => `<li class="item">
+  <span class="pill">${esc(s.time)}</span>
+  <div class="body"><b>${esc(s.food)}${s.amount ? ' · ' + esc(s.amount) : ''}</b>
+    <span class="muted">${esc(s.reaction)}${s.note ? ' · ' + esc(s.note) : ''}${s.by ? ' · ' + esc(s.by) + ' ghi' : ''}</span></div>
+  ${delBtn('solid', s.id, 'solids summary')}
+</li>`;
+const medRow = (m) => `<li class="item">
+  <span class="pill">${esc(m.time)}</span>
+  <div class="body"><b>${esc(m.name)}${m.dose ? ' · ' + esc(m.dose) : ''}</b>
+    <span class="muted">${esc(m.note)}${m.by ? (m.note ? ' · ' : '') + esc(m.by) + ' ghi' : ''}</span></div>
+  ${delBtn('med', m.id, 'meds')}
+</li>`;
+const drinkRow = (x) => `<li class="item">
+  <span class="pill">${esc(x.time || '—')}</span>
+  <div class="body"><b>${x.ml} ml</b>${x.id === 'cu' ? '<span class="muted">Ghi theo số ly trước đây (1 ly = 250 ml)</span>' : ''}</div>
+  ${delBtn('drink', x.id, 'water')}
+</li>`;
+const goalRow = (g) => `<li class="item">
+  <button type="button" class="check-btn" data-act="goal" data-id="${esc(g.id)}" aria-label="${g.done ? 'Bỏ đánh dấu' : 'Đánh dấu đã hiện thực'}">${g.done ? '✅' : '⬜'}</button>
+  <div class="body"><span class="${g.done ? 'done-txt' : ''}">${esc(g.text)}</span>
+    <span class="muted">${g.done ? `Hiện thực ngày ${esc(fmtShort(g.doneAt))}` : `Đặt ngày ${esc(fmtShort(g.createdAt))}`}</span></div>
+  ${delBtn('goal', g.id, 'jbody')}
+</li>`;
+
+function nextFeedBox() {
+  if (!isToday(selectedDate)) return '';
+  const k = selectedDate;
+  const iv = state.settings.feedInterval;
+  const n = nextFeed(readDay('baby', k).feeds, readDay('baby', shiftKey(k, -1)).feeds, iv, hmToMin(nowHM()));
+  const chips = `<div class="ivrow"><span class="muted">Bú cách nhau:</span>${FEED_PRESETS.map((h) => `<button type="button" class="chip${h === iv ? ' on' : ''}" aria-pressed="${h === iv}" data-act="iv" data-v="${h}">${esc(fmtHours(h))}</button>`).join('')}${FEED_PRESETS.includes(iv) ? '' : `<span class="chip on">${esc(fmtHours(iv))}</span>`}<button type="button" class="chip" data-act="settings" data-nav="1">Khác…</button></div>`;
+  if (!n) return `<div class="next">Ghi lần bú đầu tiên để xem giờ bú dự kiến.${chips}</div>`;
+  const at = `${n.at}${n.tomorrow ? ' ngày mai' : ''}`;
+  if (n.remain > 0) {
+    return `<div class="next">Cữ bú tiếp theo dự kiến lúc <b>${esc(at)}</b> · còn <b>${esc(fmtDuration(n.remain))}</b>${chips}</div>`;
+  }
+  const late = -n.remain;
+  return `<div class="next late"><b>Đã đến giờ bú dự kiến</b> (${esc(n.at)})${late >= 1 ? ` · trễ ${esc(fmtDuration(late))}` : ''}${chips}</div>`;
+}
+setInterval(() => {
+  if (ready && currentTab === 'baby' && isToday(selectedDate) && !document.hidden) redraw('summary');
+}, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && ready && currentTab === 'baby') redraw('summary');
+});
+
+const CARDS = {
+  summary() {
+    const d = readDay('baby', selectedDate);
+    const age = ageText(state.settings.birthDate, selectedDate);
+    return `
+      <div class="card-h"><h2>${esc(state.settings.babyName)}</h2>
+        <span class="muted">${age ? esc(age) : 'Nhập ngày sinh trong Cài đặt để xem tuổi của bé'}</span></div>
+      <div class="stats">
+        <div class="stat"><b>${d.feeds.length}</b><span>lần bú</span></div>
+        <div class="stat"><b>${sumMl(d.feeds)}</b><span>ml sữa</span></div>
+        <div class="stat"><b>${d.solids.length}</b><span>bữa ăn dặm</span></div>
+        <div class="stat"><b>${d.vitamin ? '✅' : '⬜'}</b><span>vitamin sáng</span></div>
+      </div>
+      ${nextFeedBox()}`;
+  },
+
+  milk() {
+    const k = selectedDate;
+    const feeds = byTime(readDay('baby', k).feeds);
+    const last = feeds[feeds.length - 1];
+    const gap = avgGapMin(feeds);
+    const info = `${feeds.length} lần · ${sumMl(feeds)} ml${gap ? ` · cách nhau trung bình ${fmtDuration(gap)}` : ''}`;
+    const lastTxt = last && last.time ? `Lần cuối ${last.time}${isToday(k) ? ` (${agoText(last.time)})` : ''}` : '';
+    const keys = lastDays(k, 7);
+    return `
+      <div class="card-h"><h2>Sữa</h2><span class="muted">${esc(info)}</span></div>
+      ${lastTxt ? `<p class="hint">${esc(lastTxt)}</p>` : ''}
+      <form class="grid" data-form="feed" autocomplete="off">
+        <label class="field">Giờ<input type="time" name="time" value="${defaultTime()}" required></label>
+        <label class="field">Loại<select name="kind">${MILK_KINDS.map((o) => `<option>${esc(o)}</option>`).join('')}</select></label>
+        <label class="field w">Lượng (ml), để trống nếu bú trực tiếp<input type="number" name="ml" inputmode="numeric" min="0" max="1000" step="5" placeholder="VD: 120"></label>
+        <div class="chips w">${[60, 90, 120, 150, 180].map((v) => `<button type="button" class="chip" data-act="ml" data-v="${v}">${v} ml</button>`).join('')}</div>
+        <label class="field w">Ghi chú<input name="note" maxlength="120" placeholder="VD: ngủ ngay sau khi bú"></label>
+        <button type="submit" class="btn primary w">Thêm lần bú</button>
+      </form>
+      <ul class="list">${feeds.length ? feeds.map(feedRow).join('') : '<li class="empty">Chưa có ghi nhận cho ngày này.</li>'}</ul>
+      ${chart(keys, keys.map((x) => sumMl(readDay('baby', x).feeds)), 0)}`;
+  },
+
+  solids() {
+    const meals = byTime(readDay('baby', selectedDate).solids);
+    const foods = foodList(state);
+    return `
+      <div class="card-h"><h2>Ăn dặm</h2><span class="muted">${meals.length} bữa</span></div>
+      <form class="grid" data-form="solid" autocomplete="off">
+        <label class="field">Giờ<input type="time" name="time" value="${defaultTime()}" required></label>
+        <label class="field">Phản ứng<select name="reaction">${REACTIONS.map((o) => `<option>${esc(o)}</option>`).join('')}</select></label>
+        <label class="field w">Món ăn<input name="food" list="foodList" maxlength="60" required placeholder="VD: cháo bí đỏ"></label>
+        <label class="field w">Lượng<input name="amount" maxlength="40" placeholder="VD: 3 muỗng, nửa chén"></label>
+        <label class="field w">Ghi chú<input name="note" maxlength="160" placeholder="VD: có nổi mẩn đỏ không?"></label>
+        <button type="submit" class="btn primary w">Thêm bữa ăn dặm</button>
+      </form>
+      <datalist id="foodList">${FOOD_SUGGESTIONS.map((f) => `<option value="${esc(f)}"></option>`).join('')}</datalist>
+      <ul class="list">${meals.length ? meals.map(solidRow).join('') : '<li class="empty">Chưa có bữa ăn dặm nào cho ngày này.</li>'}</ul>
+      <details class="foods"><summary>Thực phẩm đã giới thiệu (${foods.length})</summary>
+        ${foods.length
+          ? `<div class="chips">${foods.map((f) => `<span class="chip">${esc(f.name)} · từ ${esc(fmtShort(f.first))} · ${f.count} lần</span>`).join('')}</div>`
+          : '<p class="hint">Các món bạn đã ghi sẽ được liệt kê ở đây, kèm ngày thử lần đầu.</p>'}
+        <p class="hint">Ghi lại từng món mới để dễ theo dõi phản ứng khi cần trao đổi với bác sĩ.</p>
+      </details>`;
+  },
+
+  vitamin() {
+    const k = selectedDate;
+    const v = readDay('baby', k).vitamin;
+    const status = v ? `${v.time ? `Đã uống lúc ${v.time}` : 'Đã ghi'}${v.by ? ` · ${v.by} cho uống` : ''}` : 'Chưa ghi';
+    const keys = lastDays(k, 7);
+    return `
+      <div class="card-h"><h2>Vitamin buổi sáng</h2><span class="muted">${esc(status)}</span></div>
+      <label class="check"><input type="checkbox" data-field="vitamin" ${v ? 'checked' : ''}> Bé đã uống vitamin buổi sáng</label>
+      <div class="streak" aria-label="7 ngày gần nhất">${keys.map((x) => `<div>${readDay('baby', x).vitamin ? '✅' : '⬜'}<br>${WEEKDAYS[parseKey(x).getDay()]}</div>`).join('')}</div>`;
+  },
+
+  meds() {
+    const d = readDay('baby', selectedDate);
+    return `
+      <div class="card-h"><h2>Thuốc khác</h2><span class="muted">${d.meds.length} mục</span></div>
+      <form class="grid" data-form="med" autocomplete="off">
+        <label class="field">Giờ<input type="time" name="time" value="${defaultTime()}" required></label>
+        <label class="field">Liều dùng<input name="dose" maxlength="40" placeholder="Theo chỉ định"></label>
+        <label class="field w">Tên thuốc<input name="name" maxlength="80" required placeholder="VD: men vi sinh"></label>
+        <label class="field w">Ghi chú<input name="note" maxlength="160" placeholder="VD: uống sau bữa sáng"></label>
+        <button type="submit" class="btn primary w">Ghi thuốc</button>
+      </form>
+      <p class="hint">Chỉ dùng để ghi nhớ. Liều và cách dùng theo đơn hoặc chỉ dẫn của bác sĩ hoặc dược sĩ. Ứng dụng không đưa ra liều khuyến nghị.</p>
+      <ul class="list">${d.meds.length ? byTime(d.meds).map(medRow).join('') : '<li class="empty">Chưa ghi thuốc nào cho ngày này.</li>'}</ul>`;
+  },
+
+  water() {
+    const k = selectedDate;
+    const d = readDay('mom', k);
+    const total = waterMl(d);
+    const goal = state.settings.waterGoalMl;
+    const pct = Math.min(100, Math.round((total / goal) * 100));
+    const keys = lastDays(k, 7);
+    return `
+      <div class="card-h"><h2>Nước uống</h2><span class="muted">${total.toLocaleString('vi-VN')} / ${goal.toLocaleString('vi-VN')} ml</span></div>
+      <div class="bar-track"><i style="width:${pct}%"></i></div>
+      <div class="counter"><output aria-live="polite">${total.toLocaleString('vi-VN')}<small style="font-size:16px;font-weight:600"> ml</small></output></div>
+      <p class="hint center">${total >= goal ? 'Đã đạt mục tiêu hôm nay.' : `Còn ${(goal - total).toLocaleString('vi-VN')} ml nữa để đạt mục tiêu.`}</p>
+      <div class="chips" style="justify-content:center">${DRINK_PRESETS.map((v) => `<button type="button" class="chip" data-act="drink" data-v="${v}">+${v} ml</button>`).join('')}</div>
+      <form class="inline" data-form="drink" autocomplete="off" style="margin-top:10px">
+        <input type="number" name="ml" inputmode="numeric" min="10" max="3000" step="10" required placeholder="Lượng khác (ml)" aria-label="Lượng nước (ml)">
+        <button type="submit" class="btn primary">Thêm</button>
+      </form>
+      <ul class="list">${d.drinks.length ? byTime(d.drinks).map(drinkRow).join('') : '<li class="empty">Chưa ghi lần uống nào cho ngày này.</li>'}</ul>
+      ${chart(keys, keys.map((x) => waterMl(readDay('mom', x))), goal)}`;
+  },
+
+  mask() {
+    const d = readDay('mom', selectedDate);
+    const on = !!d.mask;
+    return `
+      <div class="card-h"><h2>Đắp mặt nạ</h2></div>
+      <label class="check"><input type="checkbox" data-field="mask" ${on ? 'checked' : ''}> Hôm nay có đắp mặt nạ</label>
+      ${on ? `<div class="grid" style="margin-top:8px">
+        <label class="field">Loại<select data-field="mask-type">${MASK_TYPES.map((t) => `<option${t === d.mask.type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <label class="field">Ghi chú<input data-field="mask-note" maxlength="120" value="${esc(d.mask.note)}" placeholder="VD: da mềm hơn"></label>
+      </div>` : ''}`;
+  },
+
+  mommeds() {
+    const k = selectedDate;
+    const d = readDay('mom', k);
+    const today = isToday(k);
+    const now = hmToMin(nowHM());
+    const items = byTime(state.momMeds);
+    const done = items.filter((x) => d.medsTaken[x.id]).length;
+    const row = (x) => {
+      const taken = d.medsTaken[x.id];
+      const st = today ? medStatus(x, taken, now) : (taken ? medStatus(x, taken, 0) : { kind: 'open', text: 'Chưa ghi đã uống' });
+      return `<li class="item">
+        <button type="button" class="check-btn" data-act="mtake" data-id="${esc(x.id)}" aria-pressed="${!!taken}" aria-label="${taken ? 'Bỏ đánh dấu đã uống' : 'Đánh dấu đã uống'} ${esc(x.name)}">${taken ? '✅' : '⬜'}</button>
+        <div class="body"><b>${esc(x.time || '--:--')} · ${esc(x.name)}${x.dose ? ' · ' + esc(x.dose) : ''}</b>
+          <span class="muted med-${st.kind}">${esc(st.text)}${x.note ? ' · ' + esc(x.note) : ''}</span></div>
+        ${delBtn('mommed', x.id, 'mommeds')}
+      </li>`;
+    };
+    return `
+      <div class="card-h"><h2>Thuốc của mẹ</h2><span class="muted">${items.length ? `${done}/${items.length} đã uống` : 'Chưa có lịch'}</span></div>
+      <ul class="list">${items.length ? items.map(row).join('') : '<li class="empty">Thêm các thuốc hoặc vitamin mẹ uống hằng ngày. Mỗi ngày bạn chỉ cần chạm ô vuông khi đã uống.</li>'}</ul>
+      <details class="foods"${items.length ? '' : ' open'}><summary>Thêm thuốc vào lịch hằng ngày</summary>
+        <form class="grid" data-form="mommed" autocomplete="off" style="margin-top:10px">
+          <label class="field">Giờ uống<input type="time" name="time" required value="08:00"></label>
+          <label class="field">Liều dùng<input name="dose" maxlength="40" placeholder="Theo chỉ định"></label>
+          <label class="field w">Tên thuốc<input name="name" maxlength="80" required placeholder="VD: sắt, canxi, DHA"></label>
+          <label class="field w">Ghi chú<input name="note" maxlength="120" placeholder="VD: sau ăn sáng, uống cách canxi 2 tiếng"></label>
+          <button type="submit" class="btn primary w">Thêm vào lịch</button>
+        </form>
+      </details>
+      <p class="hint">Đến giờ mà trang đang mở thì sẽ có chuông nhắc. Liều và cách dùng theo chỉ định của bác sĩ hoặc dược sĩ; nếu đang cho con bú, hãy hỏi bác sĩ trước khi dùng thuốc mới.</p>`;
+  },
+
+  mood() {
+    const d = readDay('mom', selectedDate);
+    const cur = MOODS.find((m) => m.v === d.mood);
+    const low = lowMoodStreak(state, selectedDate);
+    return `
+      <div class="card-h"><h2>Tâm trạng</h2><span class="muted">${cur ? esc(cur.label) : 'Chưa chọn'}</span></div>
+      <div class="moods" role="radiogroup" aria-label="Tâm trạng hôm nay">
+        ${MOODS.map((m) => `<button type="button" class="mood${d.mood === m.v ? ' on' : ''}" role="radio" aria-checked="${d.mood === m.v}" aria-label="${esc(m.label)}" data-act="mood" data-v="${m.v}"><span>${m.emoji}</span><small>${esc(m.label)}</small></button>`).join('')}
+      </div>
+      <input data-field="mood-note" maxlength="160" value="${esc(d.moodNote)}" placeholder="Ghi chú ngắn (không bắt buộc)" aria-label="Ghi chú tâm trạng">
+      ${low >= 3 ? '<div class="notice">Mấy ngày liền tâm trạng ở mức thấp. Nếu cảm giác này kéo dài, hãy chia sẻ với người thân tin cậy hoặc trao đổi với bác sĩ. Ứng dụng này không đưa ra chẩn đoán.</div>' : ''}`;
+  },
+
+  jnav() {
+    const tabs = [['emotion', 'Cảm xúc'], ['gratitude', 'Biết ơn'], ['manifest', 'Manifest']];
+    return `<div class="seg" role="tablist">${tabs.map(([v, l]) => `<button type="button" role="tab" data-nav="1" data-act="jtab" data-v="${v}" class="${v === journalTab ? 'on' : ''}" aria-selected="${v === journalTab}">${l}</button>`).join('')}</div>`;
+  },
+
+  jbody() {
+    const k = selectedDate;
+    const d = readDay('journal', k);
+    if (journalTab === 'emotion') {
+      return `
+        <div class="card-h"><h2>Nhật ký cảm xúc</h2><span class="muted">${esc(fmtLong(k))}</span></div>
+        <p class="hint">Chọn các cảm xúc hôm nay rồi viết vài dòng. Không cần viết hay, chỉ cần thật lòng.</p>
+        <div class="chips">${EMOTION_TAGS.map((t) => `<button type="button" class="chip${d.emotions.includes(t) ? ' on' : ''}" aria-pressed="${d.emotions.includes(t)}" data-act="emo" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        <label class="field" style="margin-top:12px">Hôm nay mình cảm thấy thế nào?
+          <textarea data-field="emotionText" rows="6" maxlength="3000" placeholder="Điều gì làm mình vui, buồn, lo hay nhẹ lòng hôm nay?">${esc(d.emotionText)}</textarea></label>`;
+    }
+    if (journalTab === 'gratitude') {
+      return `
+        <div class="card-h"><h2>Nhật ký biết ơn</h2><span class="muted">${esc(fmtShort(k))}</span></div>
+        <p class="hint">Ghi 3 điều bạn biết ơn hôm nay. Có thể rất nhỏ, như một bữa cơm ngon hay nụ cười của bé.</p>
+        ${[0, 1, 2].map((i) => `<label class="field" style="margin-bottom:10px">Điều ${i + 1}
+          <input data-field="gratitude" data-i="${i}" maxlength="200" value="${esc(d.gratitude[i])}" placeholder="Hôm nay mình biết ơn"></label>`).join('')}`;
+    }
+    return `
+      <div class="card-h"><h2>Manifest</h2><span class="muted">${esc(fmtShort(k))}</span></div>
+      <p class="hint">Viết điều bạn đang hướng tới ở thì hiện tại, như thể nó đang diễn ra.</p>
+      <label class="field">Hôm nay mình đang hướng tới
+        <textarea data-field="manifestText" rows="3" maxlength="800" placeholder="VD: Mình có một buổi sáng nhẹ nhàng và đủ năng lượng cho cả nhà.">${esc(d.manifestText)}</textarea></label>
+      <label class="field" style="margin-top:10px">Lời khẳng định hôm nay
+        <input data-field="affirmation" maxlength="200" value="${esc(d.affirmation)}" placeholder="VD: Mình đủ đầy và đang tiến từng bước."></label>
+      <div class="field" style="margin-top:10px">Một hành động nhỏ hướng tới điều đó
+        <div class="inline">
+          <input data-field="action" maxlength="200" value="${esc(d.action)}" placeholder="VD: nhắn cho bạn thân">
+          <label class="check"><input type="checkbox" data-field="actionDone" ${d.actionDone ? 'checked' : ''}> Đã làm</label>
+        </div>
+      </div>
+      <h3>Danh sách manifest</h3>
+      <form class="inline" data-form="goal" autocomplete="off">
+        <input name="text" maxlength="200" required placeholder="Điều mình muốn hiện thực" aria-label="Mục tiêu manifest mới">
+        <button type="submit" class="btn primary">Thêm</button>
+      </form>
+      <ul class="list">${state.manifests.length ? state.manifests.map(goalRow).join('') : '<li class="empty">Chưa có mục tiêu nào. Khi một điều thành hiện thực, hãy đánh dấu ở đây.</li>'}</ul>`;
+  },
+
+  jhistory() {
+    const days = Object.keys(state.journal)
+      .filter((k) => isDayKey(k) && !isEmptyDay('journal', normDay('journal', state.journal[k])))
+      .sort().reverse().slice(0, 40);
+    return `<h3>Các ngày đã viết</h3>${days.length
+      ? `<div class="chips">${days.map((k) => `<button type="button" class="chip${k === selectedDate ? ' on' : ''}" data-nav="1" data-act="hist" data-k="${k}">${esc(fmtShort(k))}</button>`).join('')}</div>`
+      : '<p class="hint">Những ngày bạn viết nhật ký sẽ hiện ở đây để mở lại nhanh.</p>'}`;
+  },
+};
+
+/* ===== Sự kiện ===== */
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { switchTab(tab.dataset.tab); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const act = el.dataset.act;
+  switch (act) {
+    case 'prev': setDate(shiftKey(selectedDate, -1)); return;
+    case 'next': setDate(shiftKey(selectedDate, 1)); return;
+    case 'today': setDate(todayKey()); return;
+    case 'hist': setDate(el.dataset.k); return;
+    case 'settings': openSettings(); return;
+    case 'music': toggleMusic(); return;
+    case 'signin': fbSignIn(); return;
+    case 'copylink': copyLink(); return;
+    case 'signout': fbSignOut(); return;
+    case 'famcreate': fbCreateFamily(el); return;
+    case 'famcheck': fbFindFamily(); return;
+    case 'famremove': fbRemoveMember(el); return;
+    case 'close-settings': settingsDlg.close(); return;
+    case 'export': exportBackup(); return;
+    case 'clear': clearAll(el); return;
+    case 'jtab': journalTab = el.dataset.v; redraw('jnav'); redraw('jbody'); return;
+    default: break;
+  }
+  if (!canWrite()) return;
+  const k = selectedDate;
+  switch (act) {
+    case 'ml': {
+      const f = el.closest('form');
+      if (f) f.querySelector('[name="ml"]').value = el.dataset.v;
+      return;
+    }
+    case 'iv': {
+      state.settings = normSettings({ ...state.settings, feedInterval: el.dataset.v });
+      touch('babySettings');
+      redraw('summary');
+      toast(`Đã đặt bú cách nhau ${fmtHours(state.settings.feedInterval)}.`);
+      return;
+    }
+    case 'mtake': {
+      const d = writeDay('mom', k);
+      const id = el.dataset.id;
+      if (d.medsTaken[id]) delete d.medsTaken[id];
+      else d.medsTaken[id] = isToday(k) ? nowHM() : 'x';
+      touch(dayId('m', k));
+      redraw('mommeds');
+      if (d.medsTaken[id]) playTap();
+      return;
+    }
+    case 'drink': {
+      writeDay('mom', k).drinks.push({ id: uid(), time: isToday(k) ? nowHM() : '', ml: Number(el.dataset.v) });
+      touch(dayId('m', k));
+      redraw('water');
+      toast(`Đã thêm ${el.dataset.v} ml.`);
+      return;
+    }
+    case 'mood': {
+      const d = writeDay('mom', k);
+      const v = Number(el.dataset.v);
+      d.mood = d.mood === v ? 0 : v;
+      touch(dayId('m', k));
+      redraw('mood');
+      return;
+    }
+    case 'emo': {
+      const d = writeDay('journal', k);
+      const t = el.dataset.v;
+      d.emotions = d.emotions.includes(t) ? d.emotions.filter((x) => x !== t) : [...d.emotions, t];
+      touch(dayId('j', k));
+      redraw('jbody');
+      return;
+    }
+    case 'goal': {
+      const g = state.manifests.find((x) => x.id === el.dataset.id);
+      if (g) {
+        g.done = !g.done;
+        g.doneAt = g.done ? todayKey() : '';
+        touch('goals');
+        if (g.done) toast('Điều này đã thành hiện thực!');
+      }
+      redraw('jbody');
+      return;
+    }
+    case 'del': {
+      const kind = el.dataset.kind;
+      const id = el.dataset.id;
+      const cards = el.dataset.cards.split(' ');
+      armOrRun(`${kind}:${id}`, () => cards.forEach((c) => redraw(c)), () => {
+        removeItem(kind, id);
+        cards.forEach((c) => redraw(c));
+        toast('Đã xóa.');
+      });
+      return;
+    }
+    default: return;
+  }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  const f = t.dataset && t.dataset.field;
+  if (f === 'music-vol') { setMusicVol(t.value); return; }
+  if (!f || !canWrite()) return;
+  const k = selectedDate;
+  if (f === 'mask-note') {
+    const d = writeDay('mom', k);
+    if (d.mask) { d.mask.note = t.value; touch(dayId('m', k)); }
+  } else if (f === 'mood-note') {
+    writeDay('mom', k).moodNote = t.value;
+    touch(dayId('m', k));
+  } else if (f === 'emotionText') {
+    writeDay('journal', k).emotionText = t.value;
+    touch(dayId('j', k));
+  } else if (f === 'gratitude') {
+    writeDay('journal', k).gratitude[Number(t.dataset.i)] = t.value;
+    touch(dayId('j', k));
+  } else if (f === 'manifestText') {
+    writeDay('journal', k).manifestText = t.value;
+    touch(dayId('j', k));
+  } else if (f === 'affirmation') {
+    writeDay('journal', k).affirmation = t.value;
+    touch(dayId('j', k));
+  } else if (f === 'action') {
+    writeDay('journal', k).action = t.value;
+    touch(dayId('j', k));
+  }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  const f = t.dataset && t.dataset.field;
+  if (!f) return;
+  if (f === 'music-type') {
+    musicPrefs.type = t.value;
+    saveMusicPrefs();
+    if (music) { stopMusic(); startMusic(); }
+    return;
+  }
+  if (f === 'music-vol') { setMusicVol(t.value); return; }
+  if (f === 'sound') {
+    soundOn = t.checked;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (err) { /* chỉ là tùy chọn */ }
+    if (soundOn) playTap();
+    return;
+  }
+  if (f === 'petals') {
+    setPetals(t.checked);
+    try { localStorage.setItem(PETAL_KEY, t.checked ? '1' : '0'); } catch (err) { /* chỉ là tùy chọn hiển thị */ }
+    return;
+  }
+  if (f === 'import') {
+    const file = t.files && t.files[0];
+    t.value = '';
+    importFile(file);
+    return;
+  }
+  if (!canWrite()) return;
+  const k = selectedDate;
+  if (f === 'vitamin') {
+    const d = writeDay('baby', k);
+    d.vitamin = t.checked ? { time: isToday(k) ? nowHM() : '', by: me } : null;
+    touch(dayId('b', k));
+    redraw('vitamin');
+    redraw('summary');
+  } else if (f === 'mask') {
+    const d = writeDay('mom', k);
+    d.mask = t.checked ? { type: MASK_TYPES[0], note: '' } : null;
+    touch(dayId('m', k));
+    redraw('mask');
+  } else if (f === 'mask-type') {
+    const d = writeDay('mom', k);
+    if (d.mask) { d.mask.type = t.value; touch(dayId('m', k)); }
+  } else if (f === 'actionDone') {
+    writeDay('journal', k).actionDone = t.checked;
+    touch(dayId('j', k));
+  }
+});
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  const kind = form.dataset && form.dataset.form;
+  if (!kind) return;
+  e.preventDefault();
+  if (kind === 'famadd') { fbAddMember(form); return; }
+  if (!canWrite()) return;
+  const fd = new FormData(form);
+  const val = (n) => String(fd.get(n) ?? '').trim();
+  const k = selectedDate;
+  if (kind === 'feed') {
+    const raw = val('ml');
+    const ml = raw === '' ? null : clamp(Math.round(Number(raw)), 0, 1000);
+    writeDay('baby', k).feeds.push({ id: uid(), time: val('time') || nowHM(), kind: val('kind'), ml: Number.isFinite(ml) ? ml : null, note: val('note'), by: me });
+    touch(dayId('b', k));
+    redraw('milk');
+    redraw('summary');
+    toast('Đã thêm lần bú.');
+  } else if (kind === 'solid') {
+    const food = val('food');
+    if (!food) return;
+    writeDay('baby', k).solids.push({ id: uid(), time: val('time') || nowHM(), food, amount: val('amount'), reaction: val('reaction'), note: val('note'), by: me });
+    touch(dayId('b', k));
+    redraw('solids');
+    redraw('summary');
+    toast('Đã ghi bữa ăn dặm.');
+  } else if (kind === 'med') {
+    const name = val('name');
+    if (!name) return;
+    writeDay('baby', k).meds.push({ id: uid(), time: val('time') || nowHM(), name, dose: val('dose'), note: val('note'), by: me });
+    touch(dayId('b', k));
+    redraw('meds');
+    toast('Đã ghi thuốc.');
+  } else if (kind === 'mommed') {
+    const name = val('name');
+    if (!name) return;
+    state.momMeds.push(normMomMed({ id: uid(), time: val('time'), name, dose: val('dose'), note: val('note') }, 0));
+    touch('momMeds');
+    redraw('mommeds');
+    toast(`Đã thêm ${name} vào lịch.`);
+  } else if (kind === 'drink') {
+    const ml = clamp(Math.round(Number(val('ml'))), 0, 3000);
+    if (!ml) return;
+    writeDay('mom', k).drinks.push({ id: uid(), time: isToday(k) ? nowHM() : '', ml });
+    touch(dayId('m', k));
+    redraw('water');
+    toast(`Đã thêm ${ml} ml.`);
+  } else if (kind === 'goal') {
+    const text = val('text');
+    if (!text) return;
+    state.manifests.unshift({ id: uid(), text, createdAt: todayKey(), done: false, doneAt: '' });
+    touch('goals');
+    redraw('jbody');
+    toast('Đã thêm mục tiêu.');
+  } else if (kind === 'settings') {
+    state.settings = normSettings({ babyName: val('babyName'), birthDate: val('birthDate'), waterGoalMl: val('waterGoalMl'), feedInterval: val('feedInterval') });
+    touch('settings');
+    touch('babySettings');
+    settingsDlg.close();
+    renderTab();
+    toast('Đã lưu cài đặt.');
+  }
+});
+dateInput.addEventListener('change', () => setDate(dateInput.value));
+// Lưu ngay khi rời trang; chưa đọc xong dữ liệu thì không ghi đè gì cả
+function persistNow() {
+  if (!ready) return;
+  if (backend === 'db') flush();
+  else saveLocal();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persistNow();
+});
+window.addEventListener('pagehide', persistNow);
+
+/* ===== Âm thanh: tạo bằng Web Audio, không cần file nhạc ===== */
+const SOUND_KEY = `${STORE_KEY}:am-thanh`;
+let soundOn = true;
+try { soundOn = localStorage.getItem(SOUND_KEY) !== '0'; } catch (e) { /* mặc định bật */ }
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch (e) { return null; }
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+// iPhone chỉ cho phát âm thanh sau lần chạm đầu tiên của người dùng
+document.addEventListener('pointerdown', () => { if (soundOn) getAudio(); }, { passive: true });
+function tone(ctx, freq, at, dur, vol) {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = 'sine';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(at);
+  o.stop(at + dur + 0.05);
+}
+function playTap() {
+  if (!soundOn) return;
+  const ctx = getAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  tone(ctx, 1046.5, t, 0.18, 0.12);
+  tone(ctx, 1568, t + 0.07, 0.25, 0.08);
+}
+function playChime() {
+  if (!soundOn) return;
+  const ctx = getAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [0, 1.6].forEach((off) => {
+    tone(ctx, 1046.5, t + off, 1.0, 0.18);
+    tone(ctx, 1318.5, t + off + 0.25, 1.0, 0.16);
+    tone(ctx, 1568, t + off + 0.5, 1.4, 0.15);
+  });
+}
+// Chuông khi đến giờ bú dự kiến (khi trang đang mở), mỗi cữ kêu một lần
+let chimedFor = '';
+function checkFeedAlarm() {
+  if (!ready || !soundOn) return;
+  const k = todayKey();
+  const n = nextFeed(readDay('baby', k).feeds, readDay('baby', shiftKey(k, -1)).feeds, state.settings.feedInterval, hmToMin(nowHM()));
+  if (!n || n.remain > 0 || n.remain < -10) return;
+  const key = `${k}|${n.at}`;
+  if (chimedFor === key) return;
+  chimedFor = key;
+  playChime();
+  toastEl.textContent = `Đến giờ bú của ${state.settings.babyName} rồi (${n.at}).`;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 6000);
+}
+// Chuông nhắc uống thuốc của mẹ: kêu một lần trong 10 phút đầu kể từ giờ uống, nếu chưa đánh dấu
+const medChimed = new Set();
+function checkMedAlarm() {
+  if (!ready || !soundOn) return;
+  const k = todayKey();
+  const d = readDay('mom', k);
+  const now = hmToMin(nowHM());
+  const due = state.momMeds.filter((x) => x.time && !d.medsTaken[x.id] && now - hmToMin(x.time) >= 0 && now - hmToMin(x.time) <= 10 && !medChimed.has(`${k}|${x.id}`));
+  if (!due.length) return;
+  due.forEach((x) => medChimed.add(`${k}|${x.id}`));
+  playChime();
+  toastEl.textContent = `Đến giờ uống thuốc: ${due.map((x) => x.name).join(', ')}.`;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 8000);
+  if (currentTab === 'mom' && isToday(selectedDate)) redraw('mommeds');
+}
+setInterval(() => {
+  checkFeedAlarm();
+  checkMedAlarm();
+  if (ready && currentTab === 'mom' && isToday(selectedDate) && !document.hidden && state.momMeds.length) redraw('mommeds');
+}, 20000);
+
+/* ===== Nhạc nền: tự tạo bằng Web Audio (không dùng bài hát có bản quyền) ===== */
+const MUSIC_KEY = `${STORE_KEY}:nhac-nen`;
+let musicPrefs = { type: 'box', vol: 50, on: false };
+try { musicPrefs = { ...musicPrefs, ...JSON.parse(localStorage.getItem(MUSIC_KEY) || '{}') }; } catch (e) { /* mặc định */ }
+if (!['box', 'rain', 'waves'].includes(musicPrefs.type)) musicPrefs.type = 'box';
+musicPrefs.vol = clamp(Number(musicPrefs.vol) || 0, 0, 100);
+let music = null; // { master, nodes, timer }
+function saveMusicPrefs() {
+  try { localStorage.setItem(MUSIC_KEY, JSON.stringify(musicPrefs)); } catch (e) { /* bỏ qua */ }
+}
+function setMusicVol(v) {
+  musicPrefs.vol = clamp(Number(v) || 0, 0, 100);
+  saveMusicPrefs();
+  if (music && audioCtx) music.master.gain.setTargetAtTime((musicPrefs.vol / 100) * 0.6, audioCtx.currentTime, 0.1);
+}
+function noiseSource(ctx) {
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < ch.length; i++) { last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04; ch[i] = last * 3.5; } // nhiễu nâu, êm tai
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  return src;
+}
+function startMusic() {
+  const ctx = getAudio();
+  if (!ctx || music) return;
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  master.gain.linearRampToValueAtTime((musicPrefs.vol / 100) * 0.6, ctx.currentTime + 2);
+  master.connect(ctx.destination);
+  const nodes = [];
+  let timer = 0;
+  if (musicPrefs.type === 'box') {
+    // Hộp nhạc: Đô - La thứ - Fa - Sol, rải hợp âm chậm kèm nền êm
+    const CHORDS = [[261.63, 329.63, 392.0], [220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66]];
+    const PATTERN = [0, 1, 2, 3, 4, 3, 2, 1];
+    const STEP = 0.5;
+    let step = 0;
+    let next = ctx.currentTime + 0.2;
+    const note = (f, at) => {
+      [[f * 2, 0.09], [f * 4, 0.025]].forEach(([fr, v]) => {
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = fr;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(v, at + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 1.6);
+        o.connect(g).connect(master); o.start(at); o.stop(at + 1.7);
+      });
+    };
+    const pad = (chord, at, dur) => {
+      chord.forEach((f) => {
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f / 2;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.linearRampToValueAtTime(0.035, at + 1.2);
+        g.gain.linearRampToValueAtTime(0.0001, at + dur + 0.8);
+        o.connect(g).connect(master); o.start(at); o.stop(at + dur + 1);
+      });
+    };
+    const tick = () => {
+      while (next < ctx.currentTime + 0.4) {
+        const bar = Math.floor(step / 8) % CHORDS.length;
+        const chord = CHORDS[bar];
+        const tones = [...chord, chord[0] * 2, chord[1] * 2];
+        if (step % 8 === 0) pad(chord, next, STEP * 8);
+        if (!(step % 16 === 15)) note(tones[PATTERN[step % 8]], next); // nghỉ một nhịp cho tự nhiên
+        step++;
+        next += STEP;
+      }
+    };
+    tick();
+    timer = setInterval(tick, 100);
+  } else {
+    const src = noiseSource(ctx);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass';
+    const g = ctx.createGain();
+    if (musicPrefs.type === 'rain') {
+      lp.frequency.value = 2500; hp.frequency.value = 400; g.gain.value = 0.5;
+    } else {
+      lp.frequency.value = 700; hp.frequency.value = 60; g.gain.value = 0.25;
+      const lfo = ctx.createOscillator(); const depth = ctx.createGain();
+      lfo.frequency.value = 0.09; depth.gain.value = 0.22; // sóng lên xuống khoảng 11 giây một lần
+      lfo.connect(depth).connect(g.gain); lfo.start(); nodes.push(lfo);
+    }
+    src.connect(hp).connect(lp).connect(g).connect(master);
+    src.start();
+    nodes.push(src);
+  }
+  music = { master, nodes, timer };
+  musicPrefs.on = true;
+  saveMusicPrefs();
+  updateMusicBtn();
+}
+function stopMusic() {
+  if (!music) return;
+  const { master, nodes, timer } = music;
+  music = null;
+  clearInterval(timer);
+  if (audioCtx) {
+    const t = audioCtx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(0.0001, t + 0.8);
+    setTimeout(() => { nodes.forEach((n) => { try { n.stop(); } catch (e) { /* đã dừng */ } }); master.disconnect(); }, 900);
+  }
+  updateMusicBtn();
+}
+function toggleMusic() {
+  if (music) { stopMusic(); musicPrefs.on = false; saveMusicPrefs(); }
+  else startMusic();
+}
+function updateMusicBtn() {
+  const b = $('musicBtn');
+  b.setAttribute('aria-pressed', String(!!music));
+  b.textContent = music ? '♪ Tắt nhạc' : '♪ Nhạc nền';
+}
+// Lần trước đang bật nhạc thì bật lại ở lần chạm đầu tiên (iPhone không cho tự phát)
+let musicResumeTried = false;
+document.addEventListener('pointerdown', (e) => {
+  if (musicResumeTried || (e.target.closest && e.target.closest('#musicBtn'))) return;
+  musicResumeTried = true;
+  if (musicPrefs.on && !music) startMusic();
+}, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  $('petals').classList.toggle('paused', document.hidden);
+  if (!audioCtx) return;
+  if (document.hidden) { if (music) audioCtx.suspend().catch(() => {}); }
+  else audioCtx.resume().catch(() => {});
+});
+
+/* ===== Hoa rơi (tùy chọn riêng từng thiết bị) ===== */
+const PETAL_KEY = `${STORE_KEY}:hoa-roi`;
+function setPetals(on) {
+  const box = $('petals');
+  if (!on) { box.hidden = true; box.innerHTML = ''; return; }
+  const n = window.innerWidth < 500 ? 9 : 15;
+  const r = (a, b) => a + Math.random() * (b - a);
+  box.innerHTML = Array.from({ length: n }, () => {
+    const d = r(11, 19);
+    return `<span class="petal" style="--x:${r(-3, 100).toFixed(1)}%;--s:${r(9, 17).toFixed(0)}px;--d:${d.toFixed(1)}s;--delay:${(-r(0, d)).toFixed(1)}s"></span>`;
+  }).join('');
+  box.hidden = false;
+}
+(() => {
+  let on = true;
+  try { on = localStorage.getItem(PETAL_KEY) !== '0'; } catch (e) { /* mặc định bật */ }
+  setPetals(on);
+})();
+
+/* ===== Bản GitHub: đăng nhập Google + đồng bộ gia đình qua Firebase ===== */
+const FB_VERSION = '10.12.2';
+let fb = null;
+let fbUser = null;
+let family = null;
+let famUnsub = null;
+let authState = 'loading';        // loading | signedout | nofamily | error | ok
+const FB_CODE = { 'permission-denied': 'revoked', unauthenticated: 'revoked', 'resource-exhausted': 'quota_exceeded', 'invalid-argument': 'invalid_argument' };
+const fbErr = (e) => ({ code: FB_CODE[e && e.code] || 'unavailable', message: String((e && e.message) || '') });
+const myEmail = () => String((fbUser && fbUser.email) || '').toLowerCase();
+function displayName(u) {
+  const n = String(u.displayName || '').trim();
+  if (n) return n.split(/\s+/).pop().slice(0, 30); // tên gọi (chữ cuối của họ tên Việt)
+  return String(u.email || '').split('@')[0].slice(0, 30);
+}
+function authErrText(e) {
+  const c = e && e.code;
+  if (c === 'auth/unauthorized-domain') return 'Tên miền này chưa được cho phép trong Firebase (Authentication → Settings → Authorized domains).';
+  if (c === 'auth/network-request-failed') return 'Mất mạng khi đăng nhập. Hãy thử lại.';
+  return 'Đăng nhập chưa thành công. Hãy thử lại.';
+}
+function onFbWriteError(err) {
+  if (err.code === 'revoked') setReadOnly('Bạn không còn quyền ghi vào dữ liệu này (có thể đã bị xóa khỏi gia đình). Hãy đăng xuất rồi đăng nhập lại.');
+  else if (err.code === 'quota_exceeded') note('quota', 'Đã hết hạn mức miễn phí hôm nay của Firebase. Dữ liệu vẫn trên máy và sẽ lưu tiếp khi có hạn mức.');
+  else note('save', 'Chưa lưu được lên máy chủ. Dữ liệu vẫn trên máy và sẽ tự đồng bộ khi có mạng.');
+}
+// Bọc Firestore cho giống giao diện lưu trữ mà phần còn lại của app đang dùng
+function fbCol(path) {
+  const F = fb.fs;
+  const colRef = F.collection(fb.db, path);
+  const raw = new Map();
+  const shared = path.startsWith('families/');
+  return {
+    doc(id) {
+      const ref = F.doc(colRef, id);
+      // Firestore tự xếp hàng và gửi lại khi có mạng, nên không chờ máy chủ trả lời
+      const send = (p) => { p.catch((e) => onFbWriteError(fbErr(e))); return Promise.resolve(); };
+      const babyDay = shared && /^b_/.test(id);
+      return {
+        set(body) {
+          return send(babyDay ? F.setDoc(ref, encodeBabyDay(body, raw.get(id), F.deleteField), { merge: true }) : F.setDoc(ref, body));
+        },
+        delete() {
+          return send(babyDay ? F.setDoc(ref, encodeBabyDay(null, raw.get(id), F.deleteField), { merge: true }) : F.deleteDoc(ref));
+        },
+      };
+    },
+    onSnapshot(next, error) {
+      return F.onSnapshot(colRef, (snap) => {
+        const changes = snap.docChanges().map((c) => {
+          const data = c.type === 'removed' ? undefined : c.doc.data();
+          if (data) raw.set(c.doc.id, data);
+          else raw.delete(c.doc.id);
+          return { type: c.type, doc: { id: c.doc.id, exists: c.type !== 'removed', data: () => data } };
+        });
+        next({ docChanges: () => changes, metadata: snap.metadata });
+      }, (e) => error(fbErr(e)));
+    },
+  };
+}
+async function initFirebase(cfg) {
+  fbMode = true;
+  backend = 'db';
+  writePermission = true;
+  authState = 'loading';
+  renderAll();
+  const base = `https://www.gstatic.com/firebasejs/${FB_VERSION}/`;
+  try {
+    const [appM, authM, fsM] = await Promise.all([import(`${base}firebase-app.js`), import(`${base}firebase-auth.js`), import(`${base}firebase-firestore.js`)]);
+    const app = appM.initializeApp(cfg);
+    let db;
+    try {
+      db = fsM.initializeFirestore(app, { localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() }) });
+    } catch (e) {
+      db = fsM.getFirestore(app);
+    }
+    fb = { A: authM, fs: fsM, db, auth: authM.getAuth(app) };
+    authM.getRedirectResult(fb.auth).catch((e) => toast(authErrText(e)));
+    authM.onAuthStateChanged(fb.auth, (u) => {
+      onFbUser(u).catch(() => { authState = 'error'; note('err', 'Có lỗi khi tải dữ liệu. Hãy tải lại trang.'); renderTab(); });
+    });
+  } catch (e) {
+    authState = 'error';
+    note('err', 'Không tải được Firebase. Hãy kiểm tra mạng và file firebase-config.js.');
+    renderTab();
+  }
+}
+function stopSync() {
+  unsubs.forEach((u) => { try { u(); } catch (e) { /* đã dừng */ } });
+  unsubs = [];
+  if (famUnsub) { try { famUnsub(); } catch (e) { /* đã dừng */ } famUnsub = null; }
+  cols = { user: null, family: null };
+  confirmed.clear();
+  serverIds.clear();
+  dirty.clear();
+  clearTimeout(slowTimer);
+}
+async function onFbUser(u) {
+  stopSync();
+  fbUser = u;
+  family = null;
+  state = newState();
+  ready = false;
+  readOnly = false;
+  ['readonly', 'slow', 'err', 'save', 'quota'].forEach((key) => note(key, ''));
+  if (!u) { me = ''; authState = 'signedout'; renderAll(); return; }
+  me = displayName(u);
+  authState = 'loading';
+  renderTab();
+  await fbFindFamily();
+}
+async function fbFindFamily() {
+  if (!fb || !fbUser) return;
+  const F = fb.fs;
+  let snap;
+  try {
+    snap = await F.getDocs(F.query(F.collection(fb.db, 'families'), F.where('memberEmails', 'array-contains', myEmail()), F.limit(1)));
+  } catch (e) {
+    authState = 'error';
+    note('err', 'Không đọc được thông tin gia đình. Hãy kiểm tra Firestore Rules đã dán đúng chưa.');
+    renderTab();
+    return;
+  }
+  if (snap.empty) { authState = 'nofamily'; renderTab(); return; }
+  const d = snap.docs[0];
+  family = { id: d.id, ...d.data() };
+  authState = 'ok';
+  cols = { user: fbCol(`users/${fbUser.uid}/data`), family: fbCol(`families/${family.id}/data`) };
+  famUnsub = F.onSnapshot(F.doc(fb.db, 'families', family.id), (s) => {
+    if (s.exists()) { family = { id: s.id, ...s.data() }; if (settingsDlg.open) renderFamilyBox(); }
+  }, (e) => {
+    if (fbErr(e).code === 'revoked') setReadOnly('Bạn không còn trong gia đình này. Hãy đăng xuất rồi đăng nhập lại.');
+  });
+  startSlowTimer();
+  subscribe();
+  renderTab();
+}
+// Trình duyệt bên trong Zalo, Facebook, Messenger, Instagram... không giữ được phiên đăng nhập Google
+function inAppBrowser() {
+  const ua = navigator.userAgent || '';
+  if (/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Snapchat/i.test(ua)) return true;
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  return ios && !/Safari/i.test(ua); // WebView trên iPhone không có chữ Safari
+}
+function fbSignIn() {
+  if (!fb) return;
+  if (inAppBrowser()) {
+    toast('Hãy mở link này bằng Safari (hoặc Chrome) rồi đăng nhập.');
+    return;
+  }
+  const p = new fb.A.GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  // Chỉ dùng cửa sổ bật lên: kiểu chuyển trang bị Safari chặn khi app và trang đăng nhập khác tên miền
+  fb.A.signInWithPopup(fb.auth, p).catch((e) => {
+    const c = e && e.code;
+    if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
+    if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') {
+      toast('Trình duyệt chặn cửa sổ đăng nhập. Hãy mở link bằng Safari hoặc Chrome, không mở trong Zalo/Facebook.');
+      return;
+    }
+    toast(authErrText(e));
+  });
+}
+async function copyLink() {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    toast('Đã sao chép link. Mở Safari, dán vào thanh địa chỉ rồi đăng nhập.');
+  } catch (e) {
+    toast(`Hãy sao chép link này: ${location.href}`);
+  }
+}
+async function fbSignOut() {
+  if (!fb) return;
+  await flush();
+  if (settingsDlg.open) settingsDlg.close();
+  fb.A.signOut(fb.auth).catch(() => toast('Chưa đăng xuất được. Hãy thử lại.'));
+}
+async function fbCreateFamily(el) {
+  if (!fb || !fbUser) return;
+  el.disabled = true;
+  const F = fb.fs;
+  try {
+    await F.addDoc(F.collection(fb.db, 'families'), {
+      owner: fbUser.uid, ownerEmail: myEmail(), memberEmails: [myEmail()], createdAt: F.serverTimestamp(),
+    });
+    toast('Đã tạo gia đình. Vào Cài đặt → Gia đình để thêm người nhà.');
+    await fbFindFamily();
+  } catch (e) {
+    el.disabled = false;
+    toast('Chưa tạo được gia đình. Hãy kiểm tra Firestore Rules.');
+  }
+}
+async function fbAddMember(form) {
+  if (!fb || !family || family.owner !== fbUser.uid) return;
+  const email = String(new FormData(form).get('email') || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Email chưa đúng.'); return; }
+  const F = fb.fs;
+  try {
+    await F.updateDoc(F.doc(fb.db, 'families', family.id), { memberEmails: F.arrayUnion(email) });
+    form.reset();
+    toast(`Đã thêm ${email}. Người đó đăng nhập bằng Google với email này là vào được.`);
+  } catch (e) {
+    toast('Chưa thêm được. Hãy thử lại.');
+  }
+}
+function fbRemoveMember(el) {
+  if (!fb || !family || family.owner !== fbUser.uid) return;
+  const email = el.dataset.email;
+  armOrRun(`fam:${email}`, renderFamilyBox, async () => {
+    const F = fb.fs;
+    try {
+      await F.updateDoc(F.doc(fb.db, 'families', family.id), { memberEmails: F.arrayRemove(email) });
+      toast(`Đã xóa ${email} khỏi gia đình.`);
+    } catch (e) {
+      toast('Chưa xóa được. Hãy thử lại.');
+    }
+    renderFamilyBox();
+  });
+}
+function renderFamilyBox() {
+  const box = $('familyBox');
+  if (!fbMode || !fbUser) { box.innerHTML = ''; return; }
+  if (!family) {
+    box.innerHTML = `<h3>Tài khoản</h3><p class="hint">Đăng nhập: ${esc(myEmail())}</p><button type="button" class="btn" data-act="signout">Đăng xuất</button>`;
+    return;
+  }
+  const owner = family.owner === fbUser.uid;
+  const members = Array.isArray(family.memberEmails) ? family.memberEmails : [];
+  box.innerHTML = `
+    <h3>Gia đình</h3>
+    <p class="hint">Bạn đăng nhập bằng ${esc(myEmail())}. Mục Bé dùng chung với những người dưới đây; mục Mẹ và Nhật ký chỉ mình bạn thấy.</p>
+    <ul class="list">${members.map((m) => {
+      const isOwnerRow = m === family.ownerEmail;
+      const armed = armedKey === `fam:${m}`;
+      return `<li class="item"><div class="body"><b>${esc(m)}</b><span class="muted">${isOwnerRow ? 'Người tạo gia đình' : 'Thành viên'}${m === myEmail() ? ' · bạn' : ''}</span></div>
+        ${owner && !isOwnerRow ? `<button type="button" class="del${armed ? ' armed' : ''}" data-act="famremove" data-email="${esc(m)}">${armed ? 'Chạm lại để xóa' : 'Xóa'}</button>` : ''}</li>`;
+    }).join('')}</ul>
+    ${owner
+      ? `<form class="inline" data-form="famadd" autocomplete="off" style="margin-top:8px">
+          <input type="email" name="email" required placeholder="Email Google của người nhà" aria-label="Email người nhà">
+          <button type="submit" class="btn primary">Thêm</button>
+        </form>`
+      : '<p class="hint">Chỉ người tạo gia đình mới thêm hoặc xóa thành viên.</p>'}
+    <div class="row"><button type="button" class="btn" data-act="signout">Đăng xuất</button></div>`;
+}
+function gateHtml() {
+  if (fbMode && authState === 'signedout') {
+    return `<div class="card center">
+      <h2 style="font-size:18px;margin:4px 0 8px">Sổ theo dõi Bé &amp; Mẹ</h2>
+      <p class="hint">Đăng nhập để cả nhà cùng ghi cho bé và dữ liệu được đồng bộ giữa các điện thoại.</p>
+      ${inAppBrowser()
+        ? `<div class="notice" style="text-align:left;margin-bottom:12px"><b>Bạn đang mở trong Zalo (hoặc ứng dụng khác).</b> Đăng nhập Google không chạy được ở đây.<br>
+            Bấm nút bên dưới để chép link, rồi mở <b>Safari</b> và dán vào thanh địa chỉ. Hoặc bấm dấu <b>…</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b>.</div>
+           <button type="button" class="btn primary" data-act="copylink" data-nav="1">Sao chép link</button>`
+        : '<button type="button" class="btn primary" data-act="signin" data-nav="1">Đăng nhập bằng Google</button>'}
+      <p class="hint" style="margin-top:12px">Mục Bé dùng chung trong gia đình. Mục Mẹ và Nhật ký là của riêng bạn.</p>
+    </div>`;
+  }
+  if (fbMode && authState === 'nofamily') {
+    return `<div class="card">
+      <h2>Chào ${esc(me)}</h2>
+      <p class="hint">Tài khoản <b>${esc(myEmail())}</b> chưa thuộc gia đình nào.</p>
+      <p><b>Nếu bạn là người đầu tiên:</b> tạo gia đình, rồi thêm email người nhà trong Cài đặt.</p>
+      <button type="button" class="btn primary" data-act="famcreate" data-nav="1">Tạo gia đình mới</button>
+      <p style="margin-top:14px"><b>Nếu người nhà đã tạo rồi:</b> nhờ họ vào Cài đặt → Gia đình thêm email <b>${esc(myEmail())}</b>, sau đó bấm:</p>
+      <div class="row"><button type="button" class="btn" data-act="famcheck" data-nav="1">Kiểm tra lại</button>
+      <button type="button" class="btn" data-act="signout" data-nav="1">Đăng xuất</button></div>
+    </div>`;
+  }
+  if (fbMode && authState === 'error') {
+    return '<div class="card"><p class="muted">Chưa kết nối được. Xem dòng thông báo phía trên, rồi tải lại trang.</p></div>';
+  }
+  return '<div class="card"><p class="muted">Đang tải dữ liệu…</p></div>';
+}
+
+/* ===== Khởi động ===== */
+async function init() {
+  const cfg = window.BE_ME_FIREBASE;
+  if (cfg && typeof cfg === 'object' && cfg.apiKey && cfg.projectId) { initFirebase(cfg); return; }
+  renderAll();
+  const [db, user, dl] = await Promise.all([useCap('db'), useCap('user'), useCap('downloads')]);
+  downloadsApi = dl;
+  if (db && user) {
+    try {
+      const id = await user.id();
+      if (id) {
+        cols = { user: db.collection(`data/users/${id}`), family: null };
+        writePermission = await canWriteShared(user);
+        backend = 'db';
+        startSlowTimer();
+        subscribe();
+        if (writePermission === false) {
+          setReadOnly('Bạn chỉ có quyền xem trang này, nên thay đổi sẽ không được lưu.');
+        }
+        return;
+      }
+    } catch (e) {
+      /* không dùng được tài khoản: chuyển sang lưu trên trình duyệt */
+    }
+    cols = { user: null, family: null };
+    backend = 'local';
+    clearTimeout(slowTimer);
+    note('slow', '');
+  }
+  backend = 'local';
+  const raw = localRaw();
+  const parsed = fromBackup(raw);
+  if (raw && !parsed) backupCorrupt(raw);
+  state = parsed || newState();
+  ready = true;
+  note('local', 'Dữ liệu chỉ lưu trên trình duyệt này, chưa đồng bộ sang thiết bị khác. Hãy xuất sao lưu thường xuyên.');
+  renderAll();
+}
+init().catch(() => note('err', 'Không khởi động được trang. Hãy tải lại.'));
+})();
+</script>
+</body>
+</html>
